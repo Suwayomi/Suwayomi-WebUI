@@ -81,7 +81,7 @@ export function Library() {
         GET_CATEGORIES_LIBRARY,
     );
     const tabsData = categoriesResponse?.categories.nodes.filter(
-        (category) => category.id !== 0 || (category.id === 0 && category.mangas.totalCount),
+        (category) => !category.isDefaultCategory || category.mangas.totalCount > 0,
     );
     const tabs = tabsData ?? STABLE_EMPTY_ARRAY;
 
