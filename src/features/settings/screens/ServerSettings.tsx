@@ -75,6 +75,7 @@ const convertSyncDataToBackupFlags = (settings: UserSettingsType): BackupFlagInc
     includeHistory: settings.syncDataHistory,
     includeTracking: settings.syncDataTracking,
     includeClientData: false,
+    includeUserSettings: false,
     includeServerSettings: false,
 });
 

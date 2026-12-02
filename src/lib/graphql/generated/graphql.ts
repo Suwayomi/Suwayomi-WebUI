@@ -3149,6 +3149,7 @@ export type ServerSettingsFragment = {
     autoBackupIncludeManga: boolean;
     autoBackupIncludeServerSettings: boolean;
     autoBackupIncludeTracking: boolean;
+    autoBackupIncludeUserSettings: boolean;
     localSourcePath: string;
     flareSolverrEnabled: boolean;
     flareSolverrUrl: string;
@@ -3225,6 +3226,7 @@ export type ResetServerSettingsMutation = {
             autoBackupIncludeManga: boolean;
             autoBackupIncludeServerSettings: boolean;
             autoBackupIncludeTracking: boolean;
+            autoBackupIncludeUserSettings: boolean;
             localSourcePath: string;
             flareSolverrEnabled: boolean;
             flareSolverrUrl: string;
@@ -3307,6 +3309,7 @@ export type UpdateServerSettingsMutation = {
             autoBackupIncludeManga: boolean;
             autoBackupIncludeServerSettings: boolean;
             autoBackupIncludeTracking: boolean;
+            autoBackupIncludeUserSettings: boolean;
             localSourcePath: string;
             flareSolverrEnabled: boolean;
             flareSolverrUrl: string;
@@ -3385,6 +3388,7 @@ export type GetServerSettingsQuery = {
         autoBackupIncludeManga: boolean;
         autoBackupIncludeServerSettings: boolean;
         autoBackupIncludeTracking: boolean;
+        autoBackupIncludeUserSettings: boolean;
         localSourcePath: string;
         flareSolverrEnabled: boolean;
         flareSolverrUrl: string;

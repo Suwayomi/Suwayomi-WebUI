@@ -4332,6 +4332,10 @@ msgstr "Use the latest released version."
 msgid "Use the version that was delivered with the server release"
 msgstr "Use the version that was delivered with the server release"
 
+#: src/features/backup/Backup.constants.ts
+msgid "User settings"
+msgstr "User settings"
+
 #: src/base/components/modals/LoginDialog.tsx
 #: src/features/authentication/screens/LoginPage.tsx
 #: src/features/settings/screens/ServerSettings.tsx

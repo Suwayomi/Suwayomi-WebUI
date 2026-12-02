@@ -79,6 +79,7 @@ export const SERVER_SETTINGS = gql`
         autoBackupIncludeManga
         autoBackupIncludeServerSettings
         autoBackupIncludeTracking
+        autoBackupIncludeUserSettings
 
         # local source
         localSourcePath

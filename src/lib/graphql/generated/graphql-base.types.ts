@@ -58,6 +58,7 @@ export enum BackupRestoreState {
     RestoringManga = 'RESTORING_MANGA',
     RestoringMeta = 'RESTORING_META',
     RestoringSettings = 'RESTORING_SETTINGS',
+    RestoringUserSettings = 'RESTORING_USER_SETTINGS',
     Success = 'SUCCESS',
 }
 
@@ -1904,7 +1905,7 @@ export type Node =
     | SourceType
     | TrackRecordType
     | TrackerType
-    | UserSettingsType
+    | UserSettingsType;
 
 export type NodeList = {
     /** A list of edges which contains the [T] and cursor to aid in pagination. */
@@ -1944,6 +1945,7 @@ export type PartialBackupFlagsInput = {
     includeManga?: InputMaybe<Scalars['Boolean']['input']>;
     includeServerSettings?: InputMaybe<Scalars['Boolean']['input']>;
     includeTracking?: InputMaybe<Scalars['Boolean']['input']>;
+    includeUserSettings?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type PartialSettingsType = Settings & {
@@ -1958,6 +1960,7 @@ export type PartialSettingsType = Settings & {
     autoBackupIncludeManga?: Maybe<Scalars['Boolean']['output']>;
     autoBackupIncludeServerSettings?: Maybe<Scalars['Boolean']['output']>;
     autoBackupIncludeTracking?: Maybe<Scalars['Boolean']['output']>;
+    autoBackupIncludeUserSettings?: Maybe<Scalars['Boolean']['output']>;
     /** @deprecated Replaced with autoDownloadNewChaptersLimit, replace with autoDownloadNewChaptersLimit */
     autoDownloadAheadLimit?: Maybe<Scalars['Int']['output']>;
     autoDownloadIgnoreReUploads?: Maybe<Scalars['Boolean']['output']>;
@@ -2070,6 +2073,7 @@ export type PartialSettingsTypeInput = {
     autoBackupIncludeManga?: InputMaybe<Scalars['Boolean']['input']>;
     autoBackupIncludeServerSettings?: InputMaybe<Scalars['Boolean']['input']>;
     autoBackupIncludeTracking?: InputMaybe<Scalars['Boolean']['input']>;
+    autoBackupIncludeUserSettings?: InputMaybe<Scalars['Boolean']['input']>;
     autoDownloadIgnoreReUploads?: InputMaybe<Scalars['Boolean']['input']>;
     autoDownloadNewChapters?: InputMaybe<Scalars['Boolean']['input']>;
     autoDownloadNewChaptersLimit?: InputMaybe<Scalars['Int']['input']>;
@@ -2703,6 +2707,7 @@ export type Settings = {
     autoBackupIncludeManga?: Maybe<Scalars['Boolean']['output']>;
     autoBackupIncludeServerSettings?: Maybe<Scalars['Boolean']['output']>;
     autoBackupIncludeTracking?: Maybe<Scalars['Boolean']['output']>;
+    autoBackupIncludeUserSettings?: Maybe<Scalars['Boolean']['output']>;
     /** @deprecated Replaced with autoDownloadNewChaptersLimit, replace with autoDownloadNewChaptersLimit */
     autoDownloadAheadLimit?: Maybe<Scalars['Int']['output']>;
     autoDownloadIgnoreReUploads?: Maybe<Scalars['Boolean']['output']>;
@@ -2860,6 +2865,7 @@ export type SettingsType = Settings & {
     autoBackupIncludeManga: Scalars['Boolean']['output'];
     autoBackupIncludeServerSettings: Scalars['Boolean']['output'];
     autoBackupIncludeTracking: Scalars['Boolean']['output'];
+    autoBackupIncludeUserSettings: Scalars['Boolean']['output'];
     /** @deprecated Replaced with autoDownloadNewChaptersLimit, replace with autoDownloadNewChaptersLimit */
     autoDownloadAheadLimit: Scalars['Int']['output'];
     autoDownloadIgnoreReUploads: Scalars['Boolean']['output'];

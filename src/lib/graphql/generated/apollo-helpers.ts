@@ -1700,6 +1700,7 @@ export type SettingsKeySpecifier = (
     | 'autoBackupIncludeManga'
     | 'autoBackupIncludeServerSettings'
     | 'autoBackupIncludeTracking'
+    | 'autoBackupIncludeUserSettings'
     | 'autoDownloadAheadLimit'
     | 'autoDownloadIgnoreReUploads'
     | 'autoDownloadNewChapters'
@@ -1801,6 +1802,7 @@ export type SettingsFieldPolicy = {
     autoBackupIncludeManga?: FieldPolicy<any> | FieldReadFunction<any>;
     autoBackupIncludeServerSettings?: FieldPolicy<any> | FieldReadFunction<any>;
     autoBackupIncludeTracking?: FieldPolicy<any> | FieldReadFunction<any>;
+    autoBackupIncludeUserSettings?: FieldPolicy<any> | FieldReadFunction<any>;
     autoDownloadAheadLimit?: FieldPolicy<any> | FieldReadFunction<any>;
     autoDownloadIgnoreReUploads?: FieldPolicy<any> | FieldReadFunction<any>;
     autoDownloadNewChapters?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -1953,6 +1955,7 @@ export type SettingsTypeKeySpecifier = (
     | 'autoBackupIncludeManga'
     | 'autoBackupIncludeServerSettings'
     | 'autoBackupIncludeTracking'
+    | 'autoBackupIncludeUserSettings'
     | 'autoDownloadAheadLimit'
     | 'autoDownloadIgnoreReUploads'
     | 'autoDownloadNewChapters'
@@ -2054,6 +2057,7 @@ export type SettingsTypeFieldPolicy = {
     autoBackupIncludeManga?: FieldPolicy<any> | FieldReadFunction<any>;
     autoBackupIncludeServerSettings?: FieldPolicy<any> | FieldReadFunction<any>;
     autoBackupIncludeTracking?: FieldPolicy<any> | FieldReadFunction<any>;
+    autoBackupIncludeUserSettings?: FieldPolicy<any> | FieldReadFunction<any>;
     autoDownloadAheadLimit?: FieldPolicy<any> | FieldReadFunction<any>;
     autoDownloadIgnoreReUploads?: FieldPolicy<any> | FieldReadFunction<any>;
     autoDownloadNewChapters?: FieldPolicy<any> | FieldReadFunction<any>;
