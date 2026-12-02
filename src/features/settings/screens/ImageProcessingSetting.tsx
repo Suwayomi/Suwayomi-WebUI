@@ -16,7 +16,7 @@ import {
     IMAGE_PROCESSING_TYPE_TO_TRANSLATION,
 } from '@/features/settings/Settings.constants.ts';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
-import type { ImageProcessingType } from '@/features/settings/Settings.types.ts';
+import { ImageProcessingType } from '@/features/settings/Settings.types.ts';
 import { LoadingPlaceholder } from '@/base/components/feedback/LoadingPlaceholder.tsx';
 import { EmptyViewAbsoluteCentered } from '@/base/components/feedback/EmptyViewAbsoluteCentered.tsx';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
@@ -31,22 +31,27 @@ import {
     toValidServerConversions,
 } from '@/features/settings/ImageProcessing.utils.ts';
 import { Processing } from '@/features/settings/components/images/Processing.tsx';
-import { STABLE_EMPTY_ARRAY } from '@/base/Base.constants.ts';
 import type { PartialSettingsType } from '@/lib/graphql/generated/graphql-base.types.ts';
 import { Notifications } from '@/base/notification/Notifications.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
+import { STABLE_EMPTY_ARRAY } from '@/base/Base.constants.ts';
 
 export const ImageProcessingSetting = ({ type }: { type: ImageProcessingType }) => {
     const { t } = useLingui();
 
     useAppTitle(t(IMAGE_PROCESSING_TYPE_TO_TRANSLATION[type]));
 
-    const { data, loading, error, refetch } = requestManager.useGetServerSettings();
-    const [mutateSettings] = requestManager.useUpdateServerSettings();
+    const serverSettingsRequest = requestManager.useGetServerSettings();
+    const userSettingsRequest = requestManager.useGetUserSettings();
+    const [mutateServerSetting] = requestManager.useUpdateServerSettings();
+    const [mutateUserSetting] = requestManager.useUpdateUserSettings();
 
     const settingKey = IMAGE_PROCESSING_TYPE_TO_SETTING[type];
 
-    const conversions = data?.settings?.[settingKey] ?? STABLE_EMPTY_ARRAY;
+    const conversions =
+        (type === ImageProcessingType.DOWNLOAD
+            ? serverSettingsRequest.data?.settings?.downloadConversions
+            : userSettingsRequest.data?.userSettings?.serveConversions) ?? STABLE_EMPTY_ARRAY;
 
     const [tmpConversions, setTmpConversions] = useState(
         normalizeConversions(maybeAddDefault(addStableIdToConversions(conversions))),
@@ -59,7 +64,13 @@ export const ImageProcessingSetting = ({ type }: { type: ImageProcessingType }) 
     );
 
     const updateSetting = (value: PartialSettingsType[typeof settingKey]): Promise<any> => {
-        const mutation = mutateSettings({ variables: { input: { settings: { [settingKey]: value } } } });
+        const mutation = (() => {
+            if (type === ImageProcessingType.DOWNLOAD) {
+                return mutateServerSetting({ variables: { input: { settings: { [settingKey]: value } } } });
+            }
+
+            return mutateUserSetting({ variables: { input: { userSettings: { [settingKey]: value } } } });
+        })();
         mutation.catch((e) => Notifications.error(t`Failed to save changes`, getErrorMessage(e)));
 
         return mutation;
@@ -73,16 +84,30 @@ export const ImageProcessingSetting = ({ type }: { type: ImageProcessingType }) 
         }
     };
 
+    const loading = serverSettingsRequest.loading || userSettingsRequest.loading;
     if (loading) {
         return <LoadingPlaceholder />;
     }
 
+    const error = serverSettingsRequest.error ?? userSettingsRequest.error;
     if (error) {
         return (
             <EmptyViewAbsoluteCentered
                 message={t`Unable to load data`}
                 messageExtra={getErrorMessage(error)}
-                retry={() => refetch().catch(defaultPromiseErrorHandler('ImageProcessingSetting::refetch'))}
+                retry={() => {
+                    if (serverSettingsRequest.error) {
+                        serverSettingsRequest
+                            .refetch()
+                            .catch(defaultPromiseErrorHandler('ImageProcessingSetting::refetchServerSettings'));
+                    }
+
+                    if (userSettingsRequest.error) {
+                        userSettingsRequest
+                            .refetch()
+                            .catch(defaultPromiseErrorHandler('ImageProcessingSetting::refetchUserSettings'));
+                    }
+                }}
             />
         );
     }

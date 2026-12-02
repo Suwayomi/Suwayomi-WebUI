@@ -25,7 +25,7 @@ msgstr "— State: {0}"
 msgid "{0, plural, one {# chapter} other {# chapters}}"
 msgstr "{0, plural, one {# chapter} other {# chapters}}"
 
-#. placeholder {0}: downloadSettings.autoDownloadNewChaptersLimit
+#. placeholder {0}: userSettings.autoDownloadNewChaptersLimit
 #: src/features/downloads/screens/DownloadSettings.tsx
 msgid "{0, plural, one {# Chapter} other {# Chapters}}"
 msgstr "{0, plural, one {# Chapter} other {# Chapters}}"
@@ -2450,6 +2450,10 @@ msgstr "Loading server settings…"
 msgid "Loading theme fonts…"
 msgstr "Loading theme fonts…"
 
+#: src/base/AppInitializer.ts
+msgid "Loading user settings…"
+msgstr "Loading user settings…"
+
 #: src/base/components/settings/SelectSetting.tsx
 msgid "Loading…"
 msgstr "Loading…"
@@ -4182,6 +4186,10 @@ msgstr "Unable to load server settings"
 #: src/features/migration/screens/MigrationSelectDestinationSources.tsx
 msgid "Unable to load sources"
 msgstr "Unable to load sources"
+
+#: src/base/AppInitializer.ts
+msgid "Unable to load user settings"
+msgstr "Unable to load user settings"
 
 #: src/features/migration/MigrationManager.ts
 #: src/features/settings/screens/ServerSettings.tsx

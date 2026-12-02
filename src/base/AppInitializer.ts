@@ -84,6 +84,13 @@ export class AppInitializer {
                 required: true,
                 setup: () => requestManager.getServerSettings().response,
             },
+            {
+                key: 'userSettings',
+                message: msg`Loading user settings…`,
+                errorMessage: msg`Unable to load user settings`,
+                required: true,
+                setup: () => requestManager.getUserSettings().response,
+            },
         ],
         [
             {

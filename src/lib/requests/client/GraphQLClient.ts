@@ -59,6 +59,7 @@ const typePolicies: TypedTypePolicies = {
     WebUIUpdateInfo: { keyFields: [] },
     WebUIUpdateCheck: { keyFields: [] },
     SettingsType: { keyFields: [] },
+    UserSettingsType: { keyFields: [] },
     DownloadStatus: {
         keyFields: [],
         fields: {
@@ -199,6 +200,14 @@ const typePolicies: TypedTypePolicies = {
                 },
             },
             settings: {
+                merge(existing, incoming) {
+                    return {
+                        ...(existing ?? {}),
+                        ...(incoming ?? {}),
+                    };
+                },
+            },
+            userSettings: {
                 merge(existing, incoming) {
                     return {
                         ...(existing ?? {}),

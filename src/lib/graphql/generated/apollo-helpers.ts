@@ -1015,6 +1015,7 @@ export type MutationKeySpecifier = (
     | 'reorderChapterDownload'
     | 'reorderChapterDownloads'
     | 'resetSettings'
+    | 'resetUserSettings'
     | 'resetWebUIUpdateStatus'
     | 'restoreBackup'
     | 'setCategoryMeta'
@@ -1028,6 +1029,7 @@ export type MutationKeySpecifier = (
     | 'setSettings'
     | 'setSourceMeta'
     | 'setSourceMetas'
+    | 'setUserSettings'
     | 'startDownloader'
     | 'startSync'
     | 'stopDownloader'
@@ -1100,6 +1102,7 @@ export type MutationFieldPolicy = {
     reorderChapterDownload?: FieldPolicy<any> | FieldReadFunction<any>;
     reorderChapterDownloads?: FieldPolicy<any> | FieldReadFunction<any>;
     resetSettings?: FieldPolicy<any> | FieldReadFunction<any>;
+    resetUserSettings?: FieldPolicy<any> | FieldReadFunction<any>;
     resetWebUIUpdateStatus?: FieldPolicy<any> | FieldReadFunction<any>;
     restoreBackup?: FieldPolicy<any> | FieldReadFunction<any>;
     setCategoryMeta?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -1113,6 +1116,7 @@ export type MutationFieldPolicy = {
     setSettings?: FieldPolicy<any> | FieldReadFunction<any>;
     setSourceMeta?: FieldPolicy<any> | FieldReadFunction<any>;
     setSourceMetas?: FieldPolicy<any> | FieldReadFunction<any>;
+    setUserSettings?: FieldPolicy<any> | FieldReadFunction<any>;
     startDownloader?: FieldPolicy<any> | FieldReadFunction<any>;
     startSync?: FieldPolicy<any> | FieldReadFunction<any>;
     stopDownloader?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -1174,6 +1178,7 @@ export type PartialSettingsTypeKeySpecifier = (
     | 'autoBackupIncludeManga'
     | 'autoBackupIncludeServerSettings'
     | 'autoBackupIncludeTracking'
+    | 'autoBackupIncludeUserSettings'
     | 'autoDownloadAheadLimit'
     | 'autoDownloadIgnoreReUploads'
     | 'autoDownloadNewChapters'
@@ -1275,6 +1280,7 @@ export type PartialSettingsTypeFieldPolicy = {
     autoBackupIncludeManga?: FieldPolicy<any> | FieldReadFunction<any>;
     autoBackupIncludeServerSettings?: FieldPolicy<any> | FieldReadFunction<any>;
     autoBackupIncludeTracking?: FieldPolicy<any> | FieldReadFunction<any>;
+    autoBackupIncludeUserSettings?: FieldPolicy<any> | FieldReadFunction<any>;
     autoDownloadAheadLimit?: FieldPolicy<any> | FieldReadFunction<any>;
     autoDownloadIgnoreReUploads?: FieldPolicy<any> | FieldReadFunction<any>;
     autoDownloadNewChapters?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -1364,6 +1370,73 @@ export type PartialSettingsTypeFieldPolicy = {
     webUIInterface?: FieldPolicy<any> | FieldReadFunction<any>;
     webUIUpdateCheckInterval?: FieldPolicy<any> | FieldReadFunction<any>;
 };
+export type PartialUserSettingsTypeKeySpecifier = (
+    | 'autoDownloadIgnoreReUploads'
+    | 'autoDownloadNewChapters'
+    | 'autoDownloadNewChaptersLimit'
+    | 'excludeCompleted'
+    | 'excludeEntryWithUnreadChapters'
+    | 'excludeNotStarted'
+    | 'excludeUnreadChapters'
+    | 'koreaderSyncChecksumMethod'
+    | 'koreaderSyncPercentageTolerance'
+    | 'koreaderSyncStrategyBackward'
+    | 'koreaderSyncStrategyForward'
+    | 'opdsCbzMimetype'
+    | 'opdsChapterSortOrder'
+    | 'opdsEnablePageReadProgress'
+    | 'opdsItemsPerPage'
+    | 'opdsMarkAsReadOnDownload'
+    | 'opdsShowOnlyDownloadedChapters'
+    | 'opdsShowOnlyUnreadChapters'
+    | 'opdsSkipChapterMetadataFeed'
+    | 'opdsUseBinaryFileSizes'
+    | 'serveConversions'
+    | 'syncDataCategories'
+    | 'syncDataChapters'
+    | 'syncDataHistory'
+    | 'syncDataManga'
+    | 'syncDataTracking'
+    | 'syncInterval'
+    | 'syncYomiApiKey'
+    | 'syncYomiEnabled'
+    | 'syncYomiHost'
+    | 'updateMangas'
+    | PartialUserSettingsTypeKeySpecifier
+)[];
+export type PartialUserSettingsTypeFieldPolicy = {
+    autoDownloadIgnoreReUploads?: FieldPolicy<any> | FieldReadFunction<any>;
+    autoDownloadNewChapters?: FieldPolicy<any> | FieldReadFunction<any>;
+    autoDownloadNewChaptersLimit?: FieldPolicy<any> | FieldReadFunction<any>;
+    excludeCompleted?: FieldPolicy<any> | FieldReadFunction<any>;
+    excludeEntryWithUnreadChapters?: FieldPolicy<any> | FieldReadFunction<any>;
+    excludeNotStarted?: FieldPolicy<any> | FieldReadFunction<any>;
+    excludeUnreadChapters?: FieldPolicy<any> | FieldReadFunction<any>;
+    koreaderSyncChecksumMethod?: FieldPolicy<any> | FieldReadFunction<any>;
+    koreaderSyncPercentageTolerance?: FieldPolicy<any> | FieldReadFunction<any>;
+    koreaderSyncStrategyBackward?: FieldPolicy<any> | FieldReadFunction<any>;
+    koreaderSyncStrategyForward?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsCbzMimetype?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsChapterSortOrder?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsEnablePageReadProgress?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsItemsPerPage?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsMarkAsReadOnDownload?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsShowOnlyDownloadedChapters?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsShowOnlyUnreadChapters?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsSkipChapterMetadataFeed?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsUseBinaryFileSizes?: FieldPolicy<any> | FieldReadFunction<any>;
+    serveConversions?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncDataCategories?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncDataChapters?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncDataHistory?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncDataManga?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncDataTracking?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncInterval?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncYomiApiKey?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncYomiEnabled?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncYomiHost?: FieldPolicy<any> | FieldReadFunction<any>;
+    updateMangas?: FieldPolicy<any> | FieldReadFunction<any>;
+};
 export type PlatformInfoKeySpecifier = ('arch' | 'headless' | 'jvm' | 'os' | PlatformInfoKeySpecifier)[];
 export type PlatformInfoFieldPolicy = {
     arch?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -1426,6 +1499,7 @@ export type QueryKeySpecifier = (
     | 'tracker'
     | 'trackers'
     | 'updateStatus'
+    | 'userSettings'
     | 'validateBackup'
     | QueryKeySpecifier
 )[];
@@ -1462,6 +1536,7 @@ export type QueryFieldPolicy = {
     tracker?: FieldPolicy<any> | FieldReadFunction<any>;
     trackers?: FieldPolicy<any> | FieldReadFunction<any>;
     updateStatus?: FieldPolicy<any> | FieldReadFunction<any>;
+    userSettings?: FieldPolicy<any> | FieldReadFunction<any>;
     validateBackup?: FieldPolicy<any> | FieldReadFunction<any>;
 };
 export type RefreshTokenPayloadKeySpecifier = ('accessToken' | 'clientMutationId' | RefreshTokenPayloadKeySpecifier)[];
@@ -1491,6 +1566,15 @@ export type ResetSettingsPayloadKeySpecifier = ('clientMutationId' | 'settings' 
 export type ResetSettingsPayloadFieldPolicy = {
     clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>;
     settings?: FieldPolicy<any> | FieldReadFunction<any>;
+};
+export type ResetUserSettingsPayloadKeySpecifier = (
+    | 'clientMutationId'
+    | 'userSettings'
+    | ResetUserSettingsPayloadKeySpecifier
+)[];
+export type ResetUserSettingsPayloadFieldPolicy = {
+    clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>;
+    userSettings?: FieldPolicy<any> | FieldReadFunction<any>;
 };
 export type RestoreBackupPayloadKeySpecifier = (
     | 'clientMutationId'
@@ -1595,6 +1679,15 @@ export type SetSourceMetasPayloadFieldPolicy = {
     clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>;
     metas?: FieldPolicy<any> | FieldReadFunction<any>;
     sources?: FieldPolicy<any> | FieldReadFunction<any>;
+};
+export type SetUserSettingsPayloadKeySpecifier = (
+    | 'clientMutationId'
+    | 'userSettings'
+    | SetUserSettingsPayloadKeySpecifier
+)[];
+export type SetUserSettingsPayloadFieldPolicy = {
+    clientMutationId?: FieldPolicy<any> | FieldReadFunction<any>;
+    userSettings?: FieldPolicy<any> | FieldReadFunction<any>;
 };
 export type SettingsKeySpecifier = (
     | 'authMode'
@@ -2559,6 +2652,140 @@ export type UpdaterUpdatesFieldPolicy = {
     mangaUpdates?: FieldPolicy<any> | FieldReadFunction<any>;
     omittedUpdates?: FieldPolicy<any> | FieldReadFunction<any>;
 };
+export type UserSettingsKeySpecifier = (
+    | 'autoDownloadIgnoreReUploads'
+    | 'autoDownloadNewChapters'
+    | 'autoDownloadNewChaptersLimit'
+    | 'excludeCompleted'
+    | 'excludeEntryWithUnreadChapters'
+    | 'excludeNotStarted'
+    | 'excludeUnreadChapters'
+    | 'koreaderSyncChecksumMethod'
+    | 'koreaderSyncPercentageTolerance'
+    | 'koreaderSyncStrategyBackward'
+    | 'koreaderSyncStrategyForward'
+    | 'opdsCbzMimetype'
+    | 'opdsChapterSortOrder'
+    | 'opdsEnablePageReadProgress'
+    | 'opdsItemsPerPage'
+    | 'opdsMarkAsReadOnDownload'
+    | 'opdsShowOnlyDownloadedChapters'
+    | 'opdsShowOnlyUnreadChapters'
+    | 'opdsSkipChapterMetadataFeed'
+    | 'opdsUseBinaryFileSizes'
+    | 'serveConversions'
+    | 'syncDataCategories'
+    | 'syncDataChapters'
+    | 'syncDataHistory'
+    | 'syncDataManga'
+    | 'syncDataTracking'
+    | 'syncInterval'
+    | 'syncYomiApiKey'
+    | 'syncYomiEnabled'
+    | 'syncYomiHost'
+    | 'updateMangas'
+    | UserSettingsKeySpecifier
+)[];
+export type UserSettingsFieldPolicy = {
+    autoDownloadIgnoreReUploads?: FieldPolicy<any> | FieldReadFunction<any>;
+    autoDownloadNewChapters?: FieldPolicy<any> | FieldReadFunction<any>;
+    autoDownloadNewChaptersLimit?: FieldPolicy<any> | FieldReadFunction<any>;
+    excludeCompleted?: FieldPolicy<any> | FieldReadFunction<any>;
+    excludeEntryWithUnreadChapters?: FieldPolicy<any> | FieldReadFunction<any>;
+    excludeNotStarted?: FieldPolicy<any> | FieldReadFunction<any>;
+    excludeUnreadChapters?: FieldPolicy<any> | FieldReadFunction<any>;
+    koreaderSyncChecksumMethod?: FieldPolicy<any> | FieldReadFunction<any>;
+    koreaderSyncPercentageTolerance?: FieldPolicy<any> | FieldReadFunction<any>;
+    koreaderSyncStrategyBackward?: FieldPolicy<any> | FieldReadFunction<any>;
+    koreaderSyncStrategyForward?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsCbzMimetype?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsChapterSortOrder?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsEnablePageReadProgress?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsItemsPerPage?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsMarkAsReadOnDownload?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsShowOnlyDownloadedChapters?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsShowOnlyUnreadChapters?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsSkipChapterMetadataFeed?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsUseBinaryFileSizes?: FieldPolicy<any> | FieldReadFunction<any>;
+    serveConversions?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncDataCategories?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncDataChapters?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncDataHistory?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncDataManga?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncDataTracking?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncInterval?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncYomiApiKey?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncYomiEnabled?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncYomiHost?: FieldPolicy<any> | FieldReadFunction<any>;
+    updateMangas?: FieldPolicy<any> | FieldReadFunction<any>;
+};
+export type UserSettingsTypeKeySpecifier = (
+    | 'autoDownloadIgnoreReUploads'
+    | 'autoDownloadNewChapters'
+    | 'autoDownloadNewChaptersLimit'
+    | 'excludeCompleted'
+    | 'excludeEntryWithUnreadChapters'
+    | 'excludeNotStarted'
+    | 'excludeUnreadChapters'
+    | 'koreaderSyncChecksumMethod'
+    | 'koreaderSyncPercentageTolerance'
+    | 'koreaderSyncStrategyBackward'
+    | 'koreaderSyncStrategyForward'
+    | 'opdsCbzMimetype'
+    | 'opdsChapterSortOrder'
+    | 'opdsEnablePageReadProgress'
+    | 'opdsItemsPerPage'
+    | 'opdsMarkAsReadOnDownload'
+    | 'opdsShowOnlyDownloadedChapters'
+    | 'opdsShowOnlyUnreadChapters'
+    | 'opdsSkipChapterMetadataFeed'
+    | 'opdsUseBinaryFileSizes'
+    | 'serveConversions'
+    | 'syncDataCategories'
+    | 'syncDataChapters'
+    | 'syncDataHistory'
+    | 'syncDataManga'
+    | 'syncDataTracking'
+    | 'syncInterval'
+    | 'syncYomiApiKey'
+    | 'syncYomiEnabled'
+    | 'syncYomiHost'
+    | 'updateMangas'
+    | UserSettingsTypeKeySpecifier
+)[];
+export type UserSettingsTypeFieldPolicy = {
+    autoDownloadIgnoreReUploads?: FieldPolicy<any> | FieldReadFunction<any>;
+    autoDownloadNewChapters?: FieldPolicy<any> | FieldReadFunction<any>;
+    autoDownloadNewChaptersLimit?: FieldPolicy<any> | FieldReadFunction<any>;
+    excludeCompleted?: FieldPolicy<any> | FieldReadFunction<any>;
+    excludeEntryWithUnreadChapters?: FieldPolicy<any> | FieldReadFunction<any>;
+    excludeNotStarted?: FieldPolicy<any> | FieldReadFunction<any>;
+    excludeUnreadChapters?: FieldPolicy<any> | FieldReadFunction<any>;
+    koreaderSyncChecksumMethod?: FieldPolicy<any> | FieldReadFunction<any>;
+    koreaderSyncPercentageTolerance?: FieldPolicy<any> | FieldReadFunction<any>;
+    koreaderSyncStrategyBackward?: FieldPolicy<any> | FieldReadFunction<any>;
+    koreaderSyncStrategyForward?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsCbzMimetype?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsChapterSortOrder?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsEnablePageReadProgress?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsItemsPerPage?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsMarkAsReadOnDownload?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsShowOnlyDownloadedChapters?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsShowOnlyUnreadChapters?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsSkipChapterMetadataFeed?: FieldPolicy<any> | FieldReadFunction<any>;
+    opdsUseBinaryFileSizes?: FieldPolicy<any> | FieldReadFunction<any>;
+    serveConversions?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncDataCategories?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncDataChapters?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncDataHistory?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncDataManga?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncDataTracking?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncInterval?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncYomiApiKey?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncYomiEnabled?: FieldPolicy<any> | FieldReadFunction<any>;
+    syncYomiHost?: FieldPolicy<any> | FieldReadFunction<any>;
+    updateMangas?: FieldPolicy<any> | FieldReadFunction<any>;
+};
 export type ValidateBackupResultKeySpecifier = (
     | 'missingSources'
     | 'missingTrackers'
@@ -3044,6 +3271,13 @@ export type StrictTypedTypePolicies = {
         keyFields?: false | PartialSettingsTypeKeySpecifier | (() => undefined | PartialSettingsTypeKeySpecifier);
         fields?: PartialSettingsTypeFieldPolicy;
     };
+    PartialUserSettingsType?: Omit<TypePolicy, 'fields' | 'keyFields'> & {
+        keyFields?:
+            | false
+            | PartialUserSettingsTypeKeySpecifier
+            | (() => undefined | PartialUserSettingsTypeKeySpecifier);
+        fields?: PartialUserSettingsTypeFieldPolicy;
+    };
     PlatformInfo?: Omit<TypePolicy, 'fields' | 'keyFields'> & {
         keyFields?: false | PlatformInfoKeySpecifier | (() => undefined | PlatformInfoKeySpecifier);
         fields?: PlatformInfoFieldPolicy;
@@ -3087,6 +3321,13 @@ export type StrictTypedTypePolicies = {
     ResetSettingsPayload?: Omit<TypePolicy, 'fields' | 'keyFields'> & {
         keyFields?: false | ResetSettingsPayloadKeySpecifier | (() => undefined | ResetSettingsPayloadKeySpecifier);
         fields?: ResetSettingsPayloadFieldPolicy;
+    };
+    ResetUserSettingsPayload?: Omit<TypePolicy, 'fields' | 'keyFields'> & {
+        keyFields?:
+            | false
+            | ResetUserSettingsPayloadKeySpecifier
+            | (() => undefined | ResetUserSettingsPayloadKeySpecifier);
+        fields?: ResetUserSettingsPayloadFieldPolicy;
     };
     RestoreBackupPayload?: Omit<TypePolicy, 'fields' | 'keyFields'> & {
         keyFields?: false | RestoreBackupPayloadKeySpecifier | (() => undefined | RestoreBackupPayloadKeySpecifier);
@@ -3150,6 +3391,10 @@ export type StrictTypedTypePolicies = {
     SetSourceMetasPayload?: Omit<TypePolicy, 'fields' | 'keyFields'> & {
         keyFields?: false | SetSourceMetasPayloadKeySpecifier | (() => undefined | SetSourceMetasPayloadKeySpecifier);
         fields?: SetSourceMetasPayloadFieldPolicy;
+    };
+    SetUserSettingsPayload?: Omit<TypePolicy, 'fields' | 'keyFields'> & {
+        keyFields?: false | SetUserSettingsPayloadKeySpecifier | (() => undefined | SetUserSettingsPayloadKeySpecifier);
+        fields?: SetUserSettingsPayloadFieldPolicy;
     };
     Settings?: Omit<TypePolicy, 'fields' | 'keyFields'> & {
         keyFields?: false | SettingsKeySpecifier | (() => undefined | SettingsKeySpecifier);
@@ -3401,6 +3646,14 @@ export type StrictTypedTypePolicies = {
     UpdaterUpdates?: Omit<TypePolicy, 'fields' | 'keyFields'> & {
         keyFields?: false | UpdaterUpdatesKeySpecifier | (() => undefined | UpdaterUpdatesKeySpecifier);
         fields?: UpdaterUpdatesFieldPolicy;
+    };
+    UserSettings?: Omit<TypePolicy, 'fields' | 'keyFields'> & {
+        keyFields?: false | UserSettingsKeySpecifier | (() => undefined | UserSettingsKeySpecifier);
+        fields?: UserSettingsFieldPolicy;
+    };
+    UserSettingsType?: Omit<TypePolicy, 'fields' | 'keyFields'> & {
+        keyFields?: false | UserSettingsTypeKeySpecifier | (() => undefined | UserSettingsTypeKeySpecifier);
+        fields?: UserSettingsTypeFieldPolicy;
     };
     ValidateBackupResult?: Omit<TypePolicy, 'fields' | 'keyFields'> & {
         keyFields?: false | ValidateBackupResultKeySpecifier | (() => undefined | ValidateBackupResultKeySpecifier);

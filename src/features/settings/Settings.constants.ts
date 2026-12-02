@@ -15,6 +15,7 @@ import type {
     GlobalUpdateSkipEntriesSettings,
     MetadataServerSettings,
     ServerSettings,
+    UserSettings,
 } from '@/features/settings/Settings.types.ts';
 import { ImageProcessingTargetMode, ImageProcessingType } from '@/features/settings/Settings.types.ts';
 import { GridLayout } from '@/base/Base.types';
@@ -319,7 +320,7 @@ export const IMAGE_PROCESSING_TYPE_TO_TRANSLATION: Record<ImageProcessingType, M
 
 export const IMAGE_PROCESSING_TYPE_TO_SETTING: Record<
     ImageProcessingType,
-    Extract<keyof ServerSettings, 'downloadConversions' | 'serveConversions'>
+    Extract<keyof ServerSettings, 'downloadConversions'> | Extract<keyof UserSettings, 'serveConversions'>
 > = {
     [ImageProcessingType.DOWNLOAD]: 'downloadConversions',
     [ImageProcessingType.SERVE]: 'serveConversions',

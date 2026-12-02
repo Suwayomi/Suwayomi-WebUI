@@ -18,27 +18,29 @@ import { GlobalUpdateSettingsEntries } from '@/features/settings/components/glob
 import { GlobalUpdateSettingsInterval } from '@/features/settings/components/globalUpdate/GlobalUpdateSettingsInterval.tsx';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
-import type { LibrarySettingsType, ServerSettings } from '@/features/settings/Settings.types.ts';
+import type { LibrarySettingsType, ServerSettings, UserSettings } from '@/features/settings/Settings.types.ts';
 import { Notifications } from '@/base/notification/Notifications.ts';
 
 export const GlobalUpdateSettings = ({
-    serverSettings,
+    serverSettings: { globalUpdateInterval },
+    userSettings: { updateMangas },
+    userSettings,
     categories,
 }: {
     serverSettings: ServerSettings;
+    userSettings: UserSettings;
     categories: CategoriesInclusionSettingProps['categories'];
 }) => {
     const { t } = useLingui();
 
-    const { updateMangas } = serverSettings;
-    const [mutateSettings] = requestManager.useUpdateServerSettings();
+    const [mutateSettings] = requestManager.useUpdateUserSettings();
 
     const updateSetting = async <Setting extends keyof LibrarySettingsType>(
         setting: Setting,
         value: LibrarySettingsType[Setting],
     ) => {
         try {
-            await mutateSettings({ variables: { input: { settings: { [setting]: value } } } });
+            await mutateSettings({ variables: { input: { userSettings: { [setting]: value } } } });
         } catch (e) {
             Notifications.error(t`Failed to save changes`, getErrorMessage(e));
         }
@@ -52,8 +54,8 @@ export const GlobalUpdateSettings = ({
                 </ListSubheader>
             }
         >
-            <GlobalUpdateSettingsInterval globalUpdateInterval={serverSettings.globalUpdateInterval} />
-            <GlobalUpdateSettingsEntries serverSettings={serverSettings} />
+            <GlobalUpdateSettingsInterval globalUpdateInterval={globalUpdateInterval} />
+            <GlobalUpdateSettingsEntries userSettings={userSettings} />
             <CategoriesInclusionSetting
                 categories={categories}
                 includeField="includeInUpdate"

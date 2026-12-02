@@ -25,10 +25,10 @@ import {
     KOREADER_SYNC_PERCENTAGE_TOLERANCE,
 } from '@/features/settings/Settings.constants.ts';
 import { CredentialsLogin } from '@/base/components/modals/LoginDialog.tsx';
-import type { ServerSettings as ServerSettingsType, ServerSettings } from '@/features/settings/Settings.types.ts';
 import { assertIsDefined } from '@/base/Asserts.ts';
 import { getErrorMessage, noOp } from '@/lib/HelperFunctions.ts';
 import { Notifications } from '@/base/notification/Notifications.ts';
+import type { UserSettings } from '@/features/settings/Settings.types.ts';
 
 export const KoreaderSyncSettings = ({
     settings: {
@@ -42,11 +42,10 @@ export const KoreaderSyncSettings = ({
     isLoggedIn,
     updateSetting,
 }: {
-    settings: ServerSettings;
-
-    updateSetting: <Setting extends keyof ServerSettingsType>(
+    settings: UserSettings;
+    updateSetting: <Setting extends keyof UserSettings>(
         setting: Setting,
-        value: ServerSettingsType[Setting],
+        value: UserSettings[Setting],
         onCompletion?: (success: boolean) => void,
     ) => Promise<void>;
 } & Omit<KoSyncStatusPayload, '__typename'>) => {

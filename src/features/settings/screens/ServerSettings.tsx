@@ -29,7 +29,7 @@ import {
 import type { MetadataUpdateSettings } from '@/features/app-updates/AppUpdateChecker.types.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import { useAppTitle } from '@/features/navigation-bar/hooks/useAppTitle.ts';
-import type { PartialSettingsTypeInput } from '@/lib/graphql/generated/graphql-base.types.ts';
+import type { PartialSettingsTypeInput, PartialUserSettingsType } from '@/lib/graphql/generated/graphql-base.types.ts';
 import {
     AuthMode,
     CbzMediaType,
@@ -52,7 +52,10 @@ import {
 } from '@/features/settings/Settings.constants.ts';
 import { ServerAddressSetting } from '@/features/settings/components/ServerAddressSetting.tsx';
 import { AuthManager } from '@/features/authentication/AuthManager.ts';
-import type { ServerSettings as ServerSettingsType } from '@/features/settings/Settings.types.ts';
+import type {
+    ServerSettings as ServerSettingsType,
+    UserSettings as UserSettingsType,
+} from '@/features/settings/Settings.types.ts';
 import { KoreaderSyncSettings } from '@/features/settings/components/koreaderSync/KoreaderSyncSettings.tsx';
 import { Confirmation } from '@/base/AppAwaitableComponent.ts';
 import { BackupFlagInclusionDialog } from '@/features/backup/component/BackupFlagInclusionDialog.tsx';
@@ -65,7 +68,7 @@ import { ListSubheader } from '@/base/components/lists/ListSubheader.tsx';
 import { Notifications } from '@/base/notification/Notifications.ts';
 import { BasicAuthDeprecationReminder } from '@/base/notification/BasicAuthDeprecationReminder.ts';
 
-const convertSyncDataToBackupFlags = (settings: ServerSettingsType): BackupFlagInclusionState => ({
+const convertSyncDataToBackupFlags = (settings: UserSettingsType): BackupFlagInclusionState => ({
     includeManga: settings.syncDataManga,
     includeChapters: settings.syncDataChapters,
     includeCategories: settings.syncDataCategories,
@@ -109,33 +112,43 @@ export const ServerSettings = () => {
         keyof Pick<MetadataUpdateSettings, 'serverInformAvailableUpdate' | 'serverInformVersionUpdated'>
     >((e) => Notifications.error(t`Failed to save changes`, getErrorMessage(e)));
 
-    const {
-        data,
-        loading: areServerSettingsLoading,
-        error: serverSettingsError,
-        refetch: refetchServerSettings,
-    } = requestManager.useGetServerSettings();
-    const [mutateSettings] = requestManager.useUpdateServerSettings();
+    const serverSettingsRequest = requestManager.useGetServerSettings();
+    const userSettingsRequest = requestManager.useGetUserSettings();
+    const [mutateServerSettings] = requestManager.useUpdateServerSettings();
+    const [mutateUserSettings] = requestManager.useUpdateUserSettings();
 
     const koSyncStatus = requestManager.useKoSyncStatus();
     const clearWebViewCookiesCache = requestManager.useClearWebViewCookiesCache();
 
-    const updateSetting = async <Setting extends keyof ServerSettingsType>(
+    const updateServerSetting = async <Setting extends keyof ServerSettingsType>(
         setting: Setting,
         value: ServerSettingsType[Setting],
         onCompletion?: (success: boolean) => void,
     ) => {
         try {
-            await mutateSettings({ variables: { input: { settings: { [setting]: value } } } });
+            await mutateServerSettings({ variables: { input: { settings: { [setting]: value } } } });
             onCompletion?.(true);
         } catch (e) {
             Notifications.error(t`Failed to save changes`, getErrorMessage(e));
             onCompletion?.(false);
         }
     };
-    const updateSettings = async (settings: PartialSettingsTypeInput, onCompletion?: (success: boolean) => void) => {
+    const updateUserSetting = async <Setting extends keyof UserSettingsType>(
+        setting: Setting,
+        value: UserSettingsType[Setting],
+        onCompletion?: (success: boolean) => void,
+    ) => {
         try {
-            await mutateSettings({ variables: { input: { settings } } });
+            await mutateUserSettings({ variables: { input: { userSettings: { [setting]: value } } } });
+            onCompletion?.(true);
+        } catch (e) {
+            Notifications.error(t`Failed to save changes`, getErrorMessage(e));
+            onCompletion?.(false);
+        }
+    };
+    const updateUserSettings = async (settings: PartialUserSettingsType, onCompletion?: (success: boolean) => void) => {
+        try {
+            await mutateUserSettings({ variables: { input: { userSettings: settings } } });
             onCompletion?.(true);
         } catch (e) {
             Notifications.error(t`Failed to save changes`, getErrorMessage(e));
@@ -180,7 +193,11 @@ export const ServerSettings = () => {
         [serverInformVersionUpdated, serverInformAvailableUpdate],
     );
 
-    const loading = areMetadataServerSettingsLoading || areServerSettingsLoading || koSyncStatus.loading;
+    const loading =
+        areMetadataServerSettingsLoading ||
+        serverSettingsRequest.loading ||
+        koSyncStatus.loading ||
+        userSettingsRequest.loading;
     if (loading) {
         return (
             <>
@@ -190,7 +207,8 @@ export const ServerSettings = () => {
         );
     }
 
-    const error = metadataServerSettingsError ?? serverSettingsError ?? koSyncStatus.error;
+    const error =
+        metadataServerSettingsError ?? serverSettingsRequest.error ?? koSyncStatus.error ?? userSettingsRequest.error;
     if (error) {
         return (
             <>
@@ -205,10 +223,10 @@ export const ServerSettings = () => {
                             );
                         }
 
-                        if (serverSettingsError) {
-                            refetchServerSettings().catch(
-                                defaultPromiseErrorHandler('ServerSettings::refetchServerSettings'),
-                            );
+                        if (serverSettingsRequest) {
+                            serverSettingsRequest
+                                .refetch()
+                                .catch(defaultPromiseErrorHandler('ServerSettings::refetchServerSettings'));
                         }
 
                         if (koSyncStatus.error) {
@@ -216,22 +234,29 @@ export const ServerSettings = () => {
                                 .refetch()
                                 .catch(defaultPromiseErrorHandler('ServerSettings::koSyncStatus.refetch'));
                         }
+
+                        if (userSettingsRequest) {
+                            userSettingsRequest
+                                .refetch()
+                                .catch(defaultPromiseErrorHandler('ServerSettings::refetchUserSettings'));
+                        }
                     }}
                 />
             </>
         );
     }
 
-    const serverSettings = data!.settings;
+    const serverSettings = serverSettingsRequest.data!.settings;
+    const { userSettings } = userSettingsRequest.data!;
     const koreaderSyncStatus = koSyncStatus.data!.koSyncStatus;
     const authModeDisabled = !serverSettings.authUsername?.trim() || !serverSettings.authPassword?.trim();
     const isH2Database = serverSettings.databaseType === DatabaseType.H2;
 
     const isCustomSyncInterval = !SYNC_INTERVAL_VALUES.includes(
-        d(serverSettings.syncInterval).minutes.asWholeMinutes.toISOString(),
+        d(userSettings.syncInterval).minutes.asWholeMinutes.toISOString(),
     );
     const syncDataFlagsInfo = getAutoBackupFlagsInfo(
-        convertToAutoBackupFlags(convertSyncDataToBackupFlags(serverSettings)),
+        convertToAutoBackupFlags(convertSyncDataToBackupFlags(userSettings)),
         SYNC_SETTINGS_HIDDEN_BACKUP_FLAGS,
     );
     const includedSyncDataText = syncDataFlagsInfo.true;
@@ -255,14 +280,14 @@ export const ServerSettings = () => {
             >
                 <TextSetting
                     settingName={t`IP`}
-                    handleChange={(ip) => updateSetting('ip', ip)}
+                    handleChange={(ip) => updateServerSetting('ip', ip)}
                     value={serverSettings.ip}
                     placeholder="0.0.0.0"
                 />
                 <NumberSetting
                     settingTitle={t`Port`}
                     settingValue={serverSettings.port.toString()}
-                    handleUpdate={(port) => updateSetting('port', port)}
+                    handleUpdate={(port) => updateServerSetting('port', port)}
                     value={serverSettings.port}
                     defaultValue={4567}
                     valueUnit={t`Port`}
@@ -280,7 +305,7 @@ export const ServerSettings = () => {
                     <Switch
                         edge="end"
                         checked={serverSettings.socksProxyEnabled}
-                        onChange={(e) => updateSetting('socksProxyEnabled', e.target.checked)}
+                        onChange={(e) => updateServerSetting('socksProxyEnabled', e.target.checked)}
                     />
                 </ListItem>
                 <SelectSetting<number>
@@ -290,27 +315,27 @@ export const ServerSettings = () => {
                         [4, { text: '4' }],
                         [5, { text: '5' }],
                     ]}
-                    handleChange={(socksProxyVersion) => updateSetting('socksProxyVersion', socksProxyVersion)}
+                    handleChange={(socksProxyVersion) => updateServerSetting('socksProxyVersion', socksProxyVersion)}
                 />
                 <TextSetting
                     settingName={t`SOCKS host`}
                     value={serverSettings.socksProxyHost}
-                    handleChange={(proxyHost) => updateSetting('socksProxyHost', proxyHost)}
+                    handleChange={(proxyHost) => updateServerSetting('socksProxyHost', proxyHost)}
                 />
                 <TextSetting
                     settingName={t`SOCKS port`}
                     value={serverSettings.socksProxyPort}
-                    handleChange={(proxyPort) => updateSetting('socksProxyPort', proxyPort)}
+                    handleChange={(proxyPort) => updateServerSetting('socksProxyPort', proxyPort)}
                 />
                 <TextSetting
                     settingName={t`SOCKS username`}
                     value={serverSettings.socksProxyUsername}
-                    handleChange={(proxyUsername) => updateSetting('socksProxyUsername', proxyUsername)}
+                    handleChange={(proxyUsername) => updateServerSetting('socksProxyUsername', proxyUsername)}
                 />
                 <TextSetting
                     settingName={t`SOCKS password`}
                     value={serverSettings.socksProxyPassword}
-                    handleChange={(proxyPassword) => updateSetting('socksProxyPassword', proxyPassword)}
+                    handleChange={(proxyPassword) => updateServerSetting('socksProxyPassword', proxyPassword)}
                     isPassword
                 />
             </List>
@@ -326,7 +351,7 @@ export const ServerSettings = () => {
                     value={serverSettings.authMode}
                     values={AUTH_MODES_SELECT_VALUES}
                     handleChange={(mode) => {
-                        updateSetting('authMode', mode, (success) => {
+                        updateServerSetting('authMode', mode, (success) => {
                             if (!success) {
                                 return;
                             }
@@ -350,21 +375,21 @@ export const ServerSettings = () => {
                     settingName={t`Username`}
                     value={serverSettings.authUsername}
                     validate={(value) => serverSettings.authMode === AuthMode.None || !!value.trim()}
-                    handleChange={(authUsername) => updateSetting('authUsername', authUsername)}
+                    handleChange={(authUsername) => updateServerSetting('authUsername', authUsername)}
                 />
                 <TextSetting
                     settingName={t`Password`}
                     value={serverSettings.authPassword}
                     isPassword
                     validate={(value) => serverSettings.authMode === AuthMode.None || !!value.trim()}
-                    handleChange={(authPassword) => updateSetting('authPassword', authPassword)}
+                    handleChange={(authPassword) => updateServerSetting('authPassword', authPassword)}
                 />
                 {serverSettings.authMode === AuthMode.UiLogin && (
                     <>
                         <TextSetting
                             settingName={t`JWT audience claim`}
                             value={serverSettings.jwtAudience}
-                            handleChange={(audience) => updateSetting('jwtAudience', audience)}
+                            handleChange={(audience) => updateServerSetting('jwtAudience', audience)}
                         />
                         <NumberSetting
                             settingTitle={t`JWT access token expiry`}
@@ -374,7 +399,9 @@ export const ServerSettings = () => {
                             defaultValue={JWT_ACCESS_TOKEN_EXPIRY.default}
                             minValue={JWT_ACCESS_TOKEN_EXPIRY.min}
                             maxValue={JWT_ACCESS_TOKEN_EXPIRY.max}
-                            handleUpdate={(expiry) => updateSetting('jwtTokenExpiry', d(expiry).minutes.toISOString())}
+                            handleUpdate={(expiry) =>
+                                updateServerSetting('jwtTokenExpiry', d(expiry).minutes.toISOString())
+                            }
                             showSlider
                         />
                         <NumberSetting
@@ -385,7 +412,9 @@ export const ServerSettings = () => {
                             defaultValue={JWT_REFRESH_TOKEN_EXPIRY.default}
                             minValue={JWT_REFRESH_TOKEN_EXPIRY.min}
                             maxValue={JWT_REFRESH_TOKEN_EXPIRY.max}
-                            handleUpdate={(expiry) => updateSetting('jwtRefreshExpiry', d(expiry).days.toISOString())}
+                            handleUpdate={(expiry) =>
+                                updateServerSetting('jwtRefreshExpiry', d(expiry).days.toISOString())
+                            }
                             showSlider
                         />
                     </>
@@ -422,7 +451,7 @@ export const ServerSettings = () => {
                             const enabled = e.target.checked;
 
                             if (!enabled) {
-                                updateSetting('flareSolverrEnabled', enabled);
+                                updateServerSetting('flareSolverrEnabled', enabled);
                                 return;
                             }
 
@@ -477,7 +506,7 @@ export const ServerSettings = () => {
                                     },
                                 });
 
-                                updateSetting('flareSolverrEnabled', enabled);
+                                updateServerSetting('flareSolverrEnabled', enabled);
                             } catch (_) {
                                 // Ignore
                             }
@@ -488,7 +517,7 @@ export const ServerSettings = () => {
                     settingName={t`FlareSolverr server url`}
                     dialogDescription={t`The address of the FlareSolverr server`}
                     value={serverSettings.flareSolverrUrl}
-                    handleChange={(url) => updateSetting('flareSolverrUrl', url)}
+                    handleChange={(url) => updateServerSetting('flareSolverrUrl', url)}
                 />
                 <NumberSetting
                     settingTitle={t`FlareSolverr request timeout`}
@@ -504,12 +533,12 @@ export const ServerSettings = () => {
                     stepSize={1}
                     showSlider
                     valueUnit={t`Second`}
-                    handleUpdate={(timeout) => updateSetting('flareSolverrTimeout', timeout)}
+                    handleUpdate={(timeout) => updateServerSetting('flareSolverrTimeout', timeout)}
                 />
                 <TextSetting
                     settingName={t`FlareSolverr session name`}
                     value={serverSettings.flareSolverrSessionName}
-                    handleChange={(sessionName) => updateSetting('flareSolverrSessionName', sessionName)}
+                    handleChange={(sessionName) => updateServerSetting('flareSolverrSessionName', sessionName)}
                 />
                 <NumberSetting
                     settingTitle={t`FlareSolverr session TTL`}
@@ -525,7 +554,7 @@ export const ServerSettings = () => {
                     stepSize={1}
                     showSlider
                     valueUnit={t`Minute`}
-                    handleUpdate={(sessionTTL) => updateSetting('flareSolverrSessionTtl', sessionTTL)}
+                    handleUpdate={(sessionTTL) => updateServerSetting('flareSolverrSessionTtl', sessionTTL)}
                 />
                 <ListItem>
                     <ListItemText
@@ -535,7 +564,7 @@ export const ServerSettings = () => {
                     <Switch
                         edge="end"
                         checked={serverSettings.flareSolverrAsResponseFallback}
-                        onChange={(e) => updateSetting('flareSolverrAsResponseFallback', e.target.checked)}
+                        onChange={(e) => updateServerSetting('flareSolverrAsResponseFallback', e.target.checked)}
                     />
                 </ListItem>
             </List>
@@ -553,22 +582,22 @@ export const ServerSettings = () => {
                     />
                     <Switch
                         edge="end"
-                        checked={serverSettings.opdsUseBinaryFileSizes}
-                        onChange={(e) => updateSetting('opdsUseBinaryFileSizes', e.target.checked)}
+                        checked={userSettings.opdsUseBinaryFileSizes}
+                        onChange={(e) => updateUserSetting('opdsUseBinaryFileSizes', e.target.checked)}
                     />
                 </ListItem>
                 <NumberSetting
                     settingTitle={t`Items per page`}
-                    settingValue={serverSettings.opdsItemsPerPage.toString()}
+                    settingValue={userSettings.opdsItemsPerPage.toString()}
                     dialogDescription={t`Number of items per page in OPDS feeds (e.g., Library History, Manga Chapters).\nHigher values may affect client performance.`}
-                    value={serverSettings.opdsItemsPerPage}
+                    value={userSettings.opdsItemsPerPage}
                     defaultValue={50}
                     minValue={10}
                     maxValue={5000}
                     stepSize={10}
                     showSlider
                     valueUnit={t`item`}
-                    handleUpdate={(value) => updateSetting('opdsItemsPerPage', value)}
+                    handleUpdate={(value) => updateUserSetting('opdsItemsPerPage', value)}
                 />
                 <ListItem>
                     <ListItemText
@@ -577,8 +606,8 @@ export const ServerSettings = () => {
                     />
                     <Switch
                         edge="end"
-                        checked={serverSettings.opdsEnablePageReadProgress}
-                        onChange={(e) => updateSetting('opdsEnablePageReadProgress', e.target.checked)}
+                        checked={userSettings.opdsEnablePageReadProgress}
+                        onChange={(e) => updateUserSetting('opdsEnablePageReadProgress', e.target.checked)}
                     />
                 </ListItem>
                 <ListItem>
@@ -588,8 +617,8 @@ export const ServerSettings = () => {
                     />
                     <Switch
                         edge="end"
-                        checked={serverSettings.opdsMarkAsReadOnDownload}
-                        onChange={(e) => updateSetting('opdsMarkAsReadOnDownload', e.target.checked)}
+                        checked={userSettings.opdsMarkAsReadOnDownload}
+                        onChange={(e) => updateUserSetting('opdsMarkAsReadOnDownload', e.target.checked)}
                     />
                 </ListItem>
                 <ListItem>
@@ -599,8 +628,8 @@ export const ServerSettings = () => {
                     />
                     <Switch
                         edge="end"
-                        checked={serverSettings.opdsShowOnlyUnreadChapters}
-                        onChange={(e) => updateSetting('opdsShowOnlyUnreadChapters', e.target.checked)}
+                        checked={userSettings.opdsShowOnlyUnreadChapters}
+                        onChange={(e) => updateUserSetting('opdsShowOnlyUnreadChapters', e.target.checked)}
                     />
                 </ListItem>
                 <ListItem>
@@ -610,8 +639,8 @@ export const ServerSettings = () => {
                     />
                     <Switch
                         edge="end"
-                        checked={serverSettings.opdsShowOnlyDownloadedChapters}
-                        onChange={(e) => updateSetting('opdsShowOnlyDownloadedChapters', e.target.checked)}
+                        checked={userSettings.opdsShowOnlyDownloadedChapters}
+                        onChange={(e) => updateUserSetting('opdsShowOnlyDownloadedChapters', e.target.checked)}
                     />
                 </ListItem>
                 <ListItem>
@@ -621,14 +650,14 @@ export const ServerSettings = () => {
                     />
                     <Switch
                         edge="end"
-                        checked={serverSettings.opdsSkipChapterMetadataFeed}
-                        onChange={(e) => updateSetting('opdsSkipChapterMetadataFeed', e.target.checked)}
+                        checked={userSettings.opdsSkipChapterMetadataFeed}
+                        onChange={(e) => updateUserSetting('opdsSkipChapterMetadataFeed', e.target.checked)}
                     />
                 </ListItem>
                 <SelectSetting<SortOrder>
                     settingName={t`Chapter sort order`}
                     dialogDescription={t`Choose the order in which chapters are displayed.`}
-                    value={serverSettings.opdsChapterSortOrder}
+                    value={userSettings.opdsChapterSortOrder}
                     values={[
                         [
                             SortOrder.Asc,
@@ -643,12 +672,12 @@ export const ServerSettings = () => {
                             },
                         ],
                     ]}
-                    handleChange={(value) => updateSetting('opdsChapterSortOrder', value)}
+                    handleChange={(value) => updateUserSetting('opdsChapterSortOrder', value)}
                 />
                 <SelectSetting<CbzMediaType>
                     settingName={t`CBZ MIME-Type`}
                     dialogDescription={t`Controls the MimeType that Suwayomi sends in OPDS entries for CBZ archives. Also affects global CBZ download.\nModern follows recent IANA standard (2017), while LEGACY (deprecated mimetype for .cbz) and COMPATIBLE (deprecated mimetype for all comic archives) might be more compatible with older clients.`}
-                    value={serverSettings.opdsCbzMimetype}
+                    value={userSettings.opdsCbzMimetype}
                     values={[
                         [
                             CbzMediaType.Legacy,
@@ -669,15 +698,15 @@ export const ServerSettings = () => {
                             },
                         ],
                     ]}
-                    handleChange={(value) => updateSetting('opdsCbzMimetype', value)}
+                    handleChange={(value) => updateUserSetting('opdsCbzMimetype', value)}
                 />
             </List>
             <KoreaderSyncSettings
-                settings={serverSettings}
+                settings={userSettings}
                 serverAddress={koreaderSyncStatus.serverAddress}
                 username={koreaderSyncStatus.username}
                 isLoggedIn={koreaderSyncStatus.isLoggedIn}
-                updateSetting={updateSetting}
+                updateSetting={updateUserSetting}
             />
             <List
                 subheader={
@@ -703,11 +732,11 @@ export const ServerSettings = () => {
                             },
                         ],
                     ]}
-                    handleChange={(value) => updateSetting('databaseType', value)}
+                    handleChange={(value) => updateServerSetting('databaseType', value)}
                 />
                 <TextSetting
                     settingName={t`Database url`}
-                    handleChange={(url) => updateSetting('databaseUrl', url)}
+                    handleChange={(url) => updateServerSetting('databaseUrl', url)}
                     value={serverSettings.databaseUrl}
                     placeholder="postgresql://localhost:5432/suwayomi"
                     disabled={isH2Database}
@@ -715,20 +744,20 @@ export const ServerSettings = () => {
                 <TextSetting
                     settingName={t`Username`}
                     value={serverSettings.databaseUsername}
-                    handleChange={(username) => updateSetting('databaseUsername', username)}
+                    handleChange={(username) => updateServerSetting('databaseUsername', username)}
                     disabled={isH2Database}
                 />
                 <TextSetting
                     settingName={t`Password`}
                     value={serverSettings.databasePassword}
-                    handleChange={(password) => updateSetting('databasePassword', password)}
+                    handleChange={(password) => updateServerSetting('databasePassword', password)}
                     disabled={isH2Database}
                     isPassword
                 />
                 <TextSetting
                     settingName={t`Schema`}
                     value={serverSettings.databaseSchema}
-                    handleChange={(schema) => updateSetting('databaseSchema', schema)}
+                    handleChange={(schema) => updateServerSetting('databaseSchema', schema)}
                     disabled={isH2Database}
                 />
                 <ListItem>
@@ -739,7 +768,7 @@ export const ServerSettings = () => {
                     <Switch
                         edge="end"
                         checked={serverSettings.useHikariConnectionPool}
-                        onChange={(e) => updateSetting('useHikariConnectionPool', e.target.checked)}
+                        onChange={(e) => updateServerSetting('useHikariConnectionPool', e.target.checked)}
                     />
                 </ListItem>
                 <NumberSetting
@@ -761,7 +790,7 @@ export const ServerSettings = () => {
                     defaultValue={6}
                     minValue={1}
                     valueUnit={t`Connection`}
-                    handleUpdate={(value) => updateSetting('hikariMaxPoolSize', value)}
+                    handleUpdate={(value) => updateServerSetting('hikariMaxPoolSize', value)}
                     disabled={!serverSettings.useHikariConnectionPool}
                 />
             </List>
@@ -777,7 +806,7 @@ export const ServerSettings = () => {
                     <Switch
                         edge="end"
                         checked={serverSettings.kcefEnabled}
-                        onChange={(e) => updateSetting('kcefEnabled', e.target.checked)}
+                        onChange={(e) => updateServerSetting('kcefEnabled', e.target.checked)}
                     />
                 </ListItem>
                 <ListItemButton
@@ -831,11 +860,11 @@ export const ServerSettings = () => {
                         try {
                             const flags = await AwaitableComponent.show(BackupFlagInclusionDialog, {
                                 title: t`Sync data`,
-                                flags: convertSyncDataToBackupFlags(serverSettings),
+                                flags: convertSyncDataToBackupFlags(userSettings),
                                 hiddenFlags: SYNC_SETTINGS_HIDDEN_BACKUP_FLAGS,
                             });
 
-                            await updateSettings(convertBackupFlagsToSyncData(flags));
+                            await updateUserSettings(convertBackupFlagsToSyncData(flags));
                         } catch (e) {
                             // Ignore
                         }
@@ -859,12 +888,12 @@ export const ServerSettings = () => {
                     value={
                         isCustomSyncInterval
                             ? SYNC_INTERVAL_CUSTOM_VALUE
-                            : d(serverSettings.syncInterval).minutes.asWholeMinutes.toISOString()
+                            : d(userSettings.syncInterval).minutes.asWholeMinutes.toISOString()
                     }
                     values={
                         isCustomSyncInterval ? SYNC_INTERVAL_SELECT_VALUES_WITH_CUSTOM : SYNC_INTERVAL_SELECT_VALUES
                     }
-                    handleChange={(syncInterval) => updateSetting('syncInterval', syncInterval)}
+                    handleChange={(syncInterval) => updateUserSetting('syncInterval', syncInterval)}
                 />
                 <List
                     subheader={
@@ -877,19 +906,19 @@ export const ServerSettings = () => {
                         <ListItemText primary={t`SyncYomi enabled`} />
                         <Switch
                             edge="end"
-                            checked={serverSettings.syncYomiEnabled}
-                            onChange={(e) => updateSetting('syncYomiEnabled', e.target.checked)}
+                            checked={userSettings.syncYomiEnabled}
+                            onChange={(e) => updateUserSetting('syncYomiEnabled', e.target.checked)}
                         />
                     </ListItem>
                     <TextSetting
                         settingName={t`SyncYomi host`}
-                        value={serverSettings.syncYomiHost}
-                        handleChange={(host) => updateSetting('syncYomiHost', host)}
+                        value={userSettings.syncYomiHost}
+                        handleChange={(host) => updateUserSetting('syncYomiHost', host)}
                     />
                     <TextSetting
                         settingName={t`SyncYomi API key`}
-                        value={serverSettings.syncYomiApiKey}
-                        handleChange={(apiKey) => updateSetting('syncYomiApiKey', apiKey)}
+                        value={userSettings.syncYomiApiKey}
+                        handleChange={(apiKey) => updateUserSetting('syncYomiApiKey', apiKey)}
                         isPassword
                     />
                 </List>
@@ -906,7 +935,7 @@ export const ServerSettings = () => {
                     <Switch
                         edge="end"
                         checked={serverSettings.debugLogsEnabled}
-                        onChange={(e) => updateSetting('debugLogsEnabled', e.target.checked)}
+                        onChange={(e) => updateServerSetting('debugLogsEnabled', e.target.checked)}
                     />
                 </ListItem>
                 <ListItem>
@@ -917,7 +946,7 @@ export const ServerSettings = () => {
                     <Switch
                         edge="end"
                         checked={serverSettings.systemTrayEnabled}
-                        onChange={(e) => updateSetting('systemTrayEnabled', e.target.checked)}
+                        onChange={(e) => updateServerSetting('systemTrayEnabled', e.target.checked)}
                     />
                 </ListItem>
                 <NumberSetting
@@ -925,21 +954,21 @@ export const ServerSettings = () => {
                     settingValue={getLogFilesCleanupDisplayValue(serverSettings.maxLogFiles)}
                     value={serverSettings.maxLogFiles}
                     valueUnit={t`Day`}
-                    handleUpdate={(maxFiles) => updateSetting('maxLogFiles', maxFiles)}
+                    handleUpdate={(maxFiles) => updateServerSetting('maxLogFiles', maxFiles)}
                 />
                 <TextSetting
                     settingName={t`Maximum log file size`}
                     value={serverSettings.maxLogFileSize}
                     dialogDescription={t`Example for possible values: 1 (bytes), 1KB (kilobytes), 1MB (megabytes), 1GB (gigabytes)`}
                     validate={(value) => !!value.match(/^[0-9]+(|kb|KB|mb|MB|gb|GB)$/g)}
-                    handleChange={(maxLogFileSize) => updateSetting('maxLogFileSize', maxLogFileSize)}
+                    handleChange={(maxLogFileSize) => updateServerSetting('maxLogFileSize', maxLogFileSize)}
                 />
                 <TextSetting
                     settingName={t`Maximum size of all log files`}
                     value={serverSettings.maxLogFolderSize}
                     dialogDescription={t`Example for possible values: 1 (bytes), 1KB (kilobytes), 1MB (megabytes), 1GB (gigabytes)`}
                     validate={(value) => !!value.match(/^[0-9]+(|kb|KB|mb|MB|gb|GB)$/g)}
-                    handleChange={(maxLogFolderSize) => updateSetting('maxLogFolderSize', maxLogFolderSize)}
+                    handleChange={(maxLogFolderSize) => updateServerSetting('maxLogFolderSize', maxLogFolderSize)}
                 />
             </List>
         </List>

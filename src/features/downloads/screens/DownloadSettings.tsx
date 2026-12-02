@@ -38,17 +38,17 @@ import { useAppTitle } from '@/features/navigation-bar/hooks/useAppTitle.ts';
 import { ListItemLink } from '@/base/components/lists/ListItemLink.tsx';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { Notifications } from '@/base/notification/Notifications.ts';
+import type { UserSettings } from '@/lib/graphql/generated/graphql-base.types.ts';
 
-type DownloadSettingsType = Pick<
-    ServerSettings,
-    | 'downloadAsCbz'
-    | 'downloadsPath'
+type ServerDownloadSettings = Pick<ServerSettings, 'downloadAsCbz' | 'downloadsPath' | 'downloadConversions'>;
+type UserDownloadSettings = Pick<
+    UserSettings,
     | 'autoDownloadNewChapters'
     | 'autoDownloadNewChaptersLimit'
     | 'excludeEntryWithUnreadChapters'
     | 'autoDownloadIgnoreReUploads'
-    | 'downloadConversions'
 >;
+type DownloadSettingsType = ServerDownloadSettings & UserDownloadSettings;
 
 export const DownloadSettings = () => {
     const { t } = useLingui();
@@ -58,28 +58,35 @@ export const DownloadSettings = () => {
     const categories = requestManager.useGetCategories<GetCategoriesSettingsQuery, GetCategoriesSettingsQueryVariables>(
         GET_CATEGORIES_SETTINGS,
     );
-    const serverSettings = requestManager.useGetServerSettings();
-    const [mutateSettings] = requestManager.useUpdateServerSettings();
+    const serverSettingsRequest = requestManager.useGetServerSettings();
+    const userSettingsRequest = requestManager.useGetUserSettings();
+    const [mutateServerSettings] = requestManager.useUpdateServerSettings();
+    const [mutateUserSettings] = requestManager.useUpdateUserSettings();
     const {
         settings: metadataSettings,
         loading: areMetadataServerSettingsLoading,
         request: { error: metadataServerSettingsError, refetch: refetchMetadataServerSettings },
     } = useMetadataServerSettings();
 
-    const loading = serverSettings.loading || areMetadataServerSettingsLoading || categories.loading;
+    const loading =
+        serverSettingsRequest.loading ||
+        areMetadataServerSettingsLoading ||
+        categories.loading ||
+        userSettingsRequest.loading;
     if (loading) {
         return <LoadingPlaceholder />;
     }
 
-    const error = serverSettings.error ?? metadataServerSettingsError ?? categories.error;
+    const error =
+        serverSettingsRequest.error ?? metadataServerSettingsError ?? categories.error ?? userSettingsRequest.error;
     if (error) {
         return (
             <EmptyViewAbsoluteCentered
                 message={t`Unable to load data`}
                 messageExtra={getErrorMessage(error)}
                 retry={() => {
-                    if (serverSettings.error) {
-                        serverSettings
+                    if (serverSettingsRequest.error) {
+                        serverSettingsRequest
                             .refetch()
                             .catch(defaultPromiseErrorHandler('DownloadSettings::refetchServerSettings'));
                     }
@@ -93,18 +100,34 @@ export const DownloadSettings = () => {
                     if (categories.error) {
                         categories.refetch().catch(defaultPromiseErrorHandler('LibrarySettings::refetchCategories'));
                     }
+
+                    if (userSettingsRequest.error) {
+                        userSettingsRequest
+                            .refetch()
+                            .catch(defaultPromiseErrorHandler('LibrarySettings::refetchUserSettings'));
+                    }
                 }}
             />
         );
     }
 
-    const downloadSettings = serverSettings.data!.settings;
+    const serverSettings = serverSettingsRequest.data!.settings;
+    const { userSettings } = userSettingsRequest.data!;
 
-    const updateSetting = <Setting extends keyof DownloadSettingsType>(
+    const updateServerSettings = <Setting extends keyof ServerDownloadSettings>(
         setting: Setting,
         value: DownloadSettingsType[Setting],
     ): Promise<any> => {
-        const mutation = mutateSettings({ variables: { input: { settings: { [setting]: value } } } });
+        const mutation = mutateServerSettings({ variables: { input: { settings: { [setting]: value } } } });
+        mutation.catch((e) => Notifications.error(t`Failed to save changes`, getErrorMessage(e)));
+
+        return mutation;
+    };
+    const updateUserSettings = <Setting extends keyof UserDownloadSettings>(
+        setting: Setting,
+        value: DownloadSettingsType[Setting],
+    ): Promise<any> => {
+        const mutation = mutateUserSettings({ variables: { input: { userSettings: { [setting]: value } } } });
         mutation.catch((e) => Notifications.error(t`Failed to save changes`, getErrorMessage(e)));
 
         return mutation;
@@ -119,18 +142,16 @@ export const DownloadSettings = () => {
             <TextSetting
                 settingName={t`Download location`}
                 dialogDescription={t`The path to the directory on the server where downloaded files should get saved in`}
-                value={downloadSettings?.downloadsPath}
-                settingDescription={
-                    downloadSettings?.downloadsPath.length ? downloadSettings.downloadsPath : t`Default`
-                }
-                handleChange={(path) => updateSetting('downloadsPath', path)}
+                value={serverSettings?.downloadsPath}
+                settingDescription={serverSettings?.downloadsPath.length ? serverSettings.downloadsPath : t`Default`}
+                handleChange={(path) => updateServerSettings('downloadsPath', path)}
             />
             <ListItem>
                 <ListItemText primary={t`Save as CBZ archive`} />
                 <Switch
                     edge="end"
-                    checked={!!downloadSettings?.downloadAsCbz}
-                    onChange={(e) => updateSetting('downloadAsCbz', e.target.checked)}
+                    checked={serverSettings?.downloadAsCbz}
+                    onChange={(e) => updateServerSettings('downloadAsCbz', e.target.checked)}
                 />
             </ListItem>
             <ListItemLink to={AppRoutes.settings.children.images.children.processingDownloads.path}>
@@ -177,19 +198,19 @@ export const DownloadSettings = () => {
                     <ListItemText primary={t`Download new chapters`} />
                     <Switch
                         edge="end"
-                        checked={!!downloadSettings?.autoDownloadNewChapters}
-                        onChange={(e) => updateSetting('autoDownloadNewChapters', e.target.checked)}
+                        checked={userSettings?.autoDownloadNewChapters}
+                        onChange={(e) => updateUserSettings('autoDownloadNewChapters', e.target.checked)}
                     />
                 </ListItem>
                 <NumberSetting
-                    disabled={!downloadSettings?.autoDownloadNewChapters}
+                    disabled={!userSettings?.autoDownloadNewChapters}
                     settingTitle={t`Chapter download limit`}
                     dialogDescription={t`Limit the amount of new chapters that are going to get downloaded.`}
-                    value={downloadSettings?.autoDownloadNewChaptersLimit ?? 0}
+                    value={userSettings?.autoDownloadNewChaptersLimit ?? 0}
                     settingValue={
-                        !downloadSettings.autoDownloadNewChaptersLimit
+                        !userSettings.autoDownloadNewChaptersLimit
                             ? t`None`
-                            : plural(downloadSettings.autoDownloadNewChaptersLimit, {
+                            : plural(userSettings.autoDownloadNewChaptersLimit, {
                                   one: '# Chapter',
                                   other: '# Chapters',
                               })
@@ -200,25 +221,25 @@ export const DownloadSettings = () => {
                     showSlider
                     valueUnit={t`Chapter`}
                     handleUpdate={(autoDownloadNewChaptersLimit) =>
-                        updateSetting('autoDownloadNewChaptersLimit', autoDownloadNewChaptersLimit)
+                        updateUserSettings('autoDownloadNewChaptersLimit', autoDownloadNewChaptersLimit)
                     }
                 />
                 <ListItem>
                     <ListItemText primary={t`Ignore automatic chapter downloads for entries with unread chapters`} />
                     <Switch
                         edge="end"
-                        checked={!!downloadSettings?.excludeEntryWithUnreadChapters}
-                        onChange={(e) => updateSetting('excludeEntryWithUnreadChapters', e.target.checked)}
-                        disabled={!downloadSettings?.autoDownloadNewChapters}
+                        checked={userSettings?.excludeEntryWithUnreadChapters}
+                        onChange={(e) => updateUserSettings('excludeEntryWithUnreadChapters', e.target.checked)}
+                        disabled={!userSettings?.autoDownloadNewChapters}
                     />
                 </ListItem>
                 <ListItem>
                     <ListItemText primary={t`Ignore re-uploaded chapters`} />
                     <Switch
                         edge="end"
-                        checked={!!downloadSettings?.autoDownloadIgnoreReUploads}
-                        onChange={(e) => updateSetting('autoDownloadIgnoreReUploads', e.target.checked)}
-                        disabled={!downloadSettings?.autoDownloadNewChapters}
+                        checked={userSettings?.autoDownloadIgnoreReUploads}
+                        onChange={(e) => updateUserSettings('autoDownloadIgnoreReUploads', e.target.checked)}
+                        disabled={!userSettings?.autoDownloadNewChapters}
                     />
                 </ListItem>
                 <CategoriesInclusionSetting

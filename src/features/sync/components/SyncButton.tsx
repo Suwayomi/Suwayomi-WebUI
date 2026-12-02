@@ -20,13 +20,13 @@ import { Notifications } from '@/base/notification/Notifications.ts';
 export function SyncButton() {
     const { t } = useLingui();
 
-    const { data: settingsData } = requestManager.useGetServerSettings();
+    const { data: settingsData } = requestManager.useGetUserSettings();
     const { data: syncStatusData } = requestManager.useGetSyncStatus();
 
     const syncState = syncStatusData?.lastSyncStatus?.state;
     const isSyncing = !!syncState && ![SyncState.Success, SyncState.Error].includes(syncState);
 
-    if (!settingsData?.settings.syncYomiEnabled) {
+    if (!settingsData?.userSettings.syncYomiEnabled) {
         return null;
     }
 

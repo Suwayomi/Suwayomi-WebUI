@@ -1513,6 +1513,7 @@ export type Mutation = {
     reorderChapterDownload?: Maybe<ReorderChapterDownloadPayload>;
     reorderChapterDownloads?: Maybe<ReorderChapterDownloadPayload>;
     resetSettings: ResetSettingsPayload;
+    resetUserSettings: ResetUserSettingsPayload;
     resetWebUIUpdateStatus?: Maybe<WebUiUpdateStatus>;
     restoreBackup: RestoreBackupPayload;
     setCategoryMeta?: Maybe<SetCategoryMetaPayload>;
@@ -1526,6 +1527,7 @@ export type Mutation = {
     setSettings: SetSettingsPayload;
     setSourceMeta?: Maybe<SetSourceMetaPayload>;
     setSourceMetas?: Maybe<SetSourceMetasPayload>;
+    setUserSettings: SetUserSettingsPayload;
     startDownloader?: Maybe<StartDownloaderPayload>;
     startSync: StartSyncPayload;
     stopDownloader?: Maybe<StopDownloaderPayload>;
@@ -1735,6 +1737,10 @@ export type MutationResetSettingsArgs = {
     input: ResetSettingsInput;
 };
 
+export type MutationResetUserSettingsArgs = {
+    input: ResetUserSettingsInput;
+};
+
 export type MutationRestoreBackupArgs = {
     input: RestoreBackupInput;
 };
@@ -1781,6 +1787,10 @@ export type MutationSetSourceMetaArgs = {
 
 export type MutationSetSourceMetasArgs = {
     input: SetSourceMetasInput;
+};
+
+export type MutationSetUserSettingsArgs = {
+    input: SetUserSettingsInput;
 };
 
 export type MutationStartDownloaderArgs = {
@@ -1888,11 +1898,13 @@ export type Node =
     | MangaMetaType
     | MangaType
     | PartialSettingsType
+    | PartialUserSettingsType
     | SettingsType
     | SourceMetaType
     | SourceType
     | TrackRecordType
-    | TrackerType;
+    | TrackerType
+    | UserSettingsType
 
 export type NodeList = {
     /** A list of edges which contains the [T] and cursor to aid in pagination. */
@@ -2137,6 +2149,75 @@ export type PartialSettingsTypeInput = {
     webUIUpdateCheckInterval?: InputMaybe<Scalars['Float']['input']>;
 };
 
+export type PartialUserSettingsType = UserSettings & {
+    __typename?: 'PartialUserSettingsType';
+    autoDownloadIgnoreReUploads?: Maybe<Scalars['Boolean']['output']>;
+    autoDownloadNewChapters?: Maybe<Scalars['Boolean']['output']>;
+    autoDownloadNewChaptersLimit?: Maybe<Scalars['Int']['output']>;
+    excludeCompleted?: Maybe<Scalars['Boolean']['output']>;
+    excludeEntryWithUnreadChapters?: Maybe<Scalars['Boolean']['output']>;
+    excludeNotStarted?: Maybe<Scalars['Boolean']['output']>;
+    excludeUnreadChapters?: Maybe<Scalars['Boolean']['output']>;
+    koreaderSyncChecksumMethod?: Maybe<KoreaderSyncChecksumMethod>;
+    koreaderSyncPercentageTolerance?: Maybe<Scalars['Float']['output']>;
+    koreaderSyncStrategyBackward?: Maybe<KoreaderSyncConflictStrategy>;
+    koreaderSyncStrategyForward?: Maybe<KoreaderSyncConflictStrategy>;
+    opdsCbzMimetype?: Maybe<CbzMediaType>;
+    opdsChapterSortOrder?: Maybe<SortOrder>;
+    opdsEnablePageReadProgress?: Maybe<Scalars['Boolean']['output']>;
+    opdsItemsPerPage?: Maybe<Scalars['Int']['output']>;
+    opdsMarkAsReadOnDownload?: Maybe<Scalars['Boolean']['output']>;
+    opdsShowOnlyDownloadedChapters?: Maybe<Scalars['Boolean']['output']>;
+    opdsShowOnlyUnreadChapters?: Maybe<Scalars['Boolean']['output']>;
+    opdsSkipChapterMetadataFeed?: Maybe<Scalars['Boolean']['output']>;
+    opdsUseBinaryFileSizes?: Maybe<Scalars['Boolean']['output']>;
+    serveConversions?: Maybe<Array<SettingsDownloadConversionType>>;
+    syncDataCategories?: Maybe<Scalars['Boolean']['output']>;
+    syncDataChapters?: Maybe<Scalars['Boolean']['output']>;
+    syncDataHistory?: Maybe<Scalars['Boolean']['output']>;
+    syncDataManga?: Maybe<Scalars['Boolean']['output']>;
+    syncDataTracking?: Maybe<Scalars['Boolean']['output']>;
+    syncInterval?: Maybe<Scalars['Duration']['output']>;
+    syncYomiApiKey?: Maybe<Scalars['String']['output']>;
+    syncYomiEnabled?: Maybe<Scalars['Boolean']['output']>;
+    syncYomiHost?: Maybe<Scalars['String']['output']>;
+    updateMangas?: Maybe<Scalars['Boolean']['output']>;
+};
+
+export type PartialUserSettingsTypeInput = {
+    autoDownloadIgnoreReUploads?: InputMaybe<Scalars['Boolean']['input']>;
+    autoDownloadNewChapters?: InputMaybe<Scalars['Boolean']['input']>;
+    autoDownloadNewChaptersLimit?: InputMaybe<Scalars['Int']['input']>;
+    excludeCompleted?: InputMaybe<Scalars['Boolean']['input']>;
+    excludeEntryWithUnreadChapters?: InputMaybe<Scalars['Boolean']['input']>;
+    excludeNotStarted?: InputMaybe<Scalars['Boolean']['input']>;
+    excludeUnreadChapters?: InputMaybe<Scalars['Boolean']['input']>;
+    koreaderSyncChecksumMethod?: InputMaybe<KoreaderSyncChecksumMethod>;
+    koreaderSyncPercentageTolerance?: InputMaybe<Scalars['Float']['input']>;
+    koreaderSyncStrategyBackward?: InputMaybe<KoreaderSyncConflictStrategy>;
+    koreaderSyncStrategyForward?: InputMaybe<KoreaderSyncConflictStrategy>;
+    opdsCbzMimetype?: InputMaybe<CbzMediaType>;
+    opdsChapterSortOrder?: InputMaybe<SortOrder>;
+    opdsEnablePageReadProgress?: InputMaybe<Scalars['Boolean']['input']>;
+    opdsItemsPerPage?: InputMaybe<Scalars['Int']['input']>;
+    opdsMarkAsReadOnDownload?: InputMaybe<Scalars['Boolean']['input']>;
+    opdsShowOnlyDownloadedChapters?: InputMaybe<Scalars['Boolean']['input']>;
+    opdsShowOnlyUnreadChapters?: InputMaybe<Scalars['Boolean']['input']>;
+    opdsSkipChapterMetadataFeed?: InputMaybe<Scalars['Boolean']['input']>;
+    opdsUseBinaryFileSizes?: InputMaybe<Scalars['Boolean']['input']>;
+    serveConversions?: InputMaybe<Array<SettingsDownloadConversionTypeInput>>;
+    syncDataCategories?: InputMaybe<Scalars['Boolean']['input']>;
+    syncDataChapters?: InputMaybe<Scalars['Boolean']['input']>;
+    syncDataHistory?: InputMaybe<Scalars['Boolean']['input']>;
+    syncDataManga?: InputMaybe<Scalars['Boolean']['input']>;
+    syncDataTracking?: InputMaybe<Scalars['Boolean']['input']>;
+    syncInterval?: InputMaybe<Scalars['Duration']['input']>;
+    syncYomiApiKey?: InputMaybe<Scalars['String']['input']>;
+    syncYomiEnabled?: InputMaybe<Scalars['Boolean']['input']>;
+    syncYomiHost?: InputMaybe<Scalars['String']['input']>;
+    updateMangas?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
 export type PlatformInfo = {
     __typename?: 'PlatformInfo';
     arch: Scalars['String']['output'];
@@ -2211,6 +2292,7 @@ export type Query = {
     trackers: TrackerNodeList;
     /** @deprecated Replaced with libraryUpdateStatus, replace with libraryUpdateStatus */
     updateStatus: UpdateStatus;
+    userSettings: UserSettingsType;
     validateBackup: ValidateBackupResult;
 };
 
@@ -2409,6 +2491,16 @@ export type ResetSettingsPayload = {
     settings: SettingsType;
 };
 
+export type ResetUserSettingsInput = {
+    clientMutationId?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type ResetUserSettingsPayload = {
+    __typename?: 'ResetUserSettingsPayload';
+    clientMutationId?: Maybe<Scalars['String']['output']>;
+    userSettings: UserSettingsType;
+};
+
 export type RestoreBackupInput = {
     backup: Scalars['Upload']['input'];
     clientMutationId?: InputMaybe<Scalars['String']['input']>;
@@ -2587,6 +2679,17 @@ export type SetSourceMetasPayload = {
     clientMutationId?: Maybe<Scalars['String']['output']>;
     metas: Array<SourceMetaType>;
     sources: Array<SourceType>;
+};
+
+export type SetUserSettingsInput = {
+    clientMutationId?: InputMaybe<Scalars['String']['input']>;
+    userSettings: PartialUserSettingsTypeInput;
+};
+
+export type SetUserSettingsPayload = {
+    __typename?: 'SetUserSettingsPayload';
+    clientMutationId?: Maybe<Scalars['String']['output']>;
+    userSettings: UserSettingsType;
 };
 
 export type Settings = {
@@ -3639,6 +3742,75 @@ export type UpdaterUpdates = {
     mangaUpdates: Array<MangaUpdateType>;
     /** Indicates whether updates have been omitted based on the "maxUpdates" subscription variable. In case updates have been omitted, the "updateStatus" query should be re-fetched. */
     omittedUpdates: Scalars['Boolean']['output'];
+};
+
+export type UserSettings = {
+    autoDownloadIgnoreReUploads?: Maybe<Scalars['Boolean']['output']>;
+    autoDownloadNewChapters?: Maybe<Scalars['Boolean']['output']>;
+    autoDownloadNewChaptersLimit?: Maybe<Scalars['Int']['output']>;
+    excludeCompleted?: Maybe<Scalars['Boolean']['output']>;
+    excludeEntryWithUnreadChapters?: Maybe<Scalars['Boolean']['output']>;
+    excludeNotStarted?: Maybe<Scalars['Boolean']['output']>;
+    excludeUnreadChapters?: Maybe<Scalars['Boolean']['output']>;
+    koreaderSyncChecksumMethod?: Maybe<KoreaderSyncChecksumMethod>;
+    koreaderSyncPercentageTolerance?: Maybe<Scalars['Float']['output']>;
+    koreaderSyncStrategyBackward?: Maybe<KoreaderSyncConflictStrategy>;
+    koreaderSyncStrategyForward?: Maybe<KoreaderSyncConflictStrategy>;
+    opdsCbzMimetype?: Maybe<CbzMediaType>;
+    opdsChapterSortOrder?: Maybe<SortOrder>;
+    opdsEnablePageReadProgress?: Maybe<Scalars['Boolean']['output']>;
+    opdsItemsPerPage?: Maybe<Scalars['Int']['output']>;
+    opdsMarkAsReadOnDownload?: Maybe<Scalars['Boolean']['output']>;
+    opdsShowOnlyDownloadedChapters?: Maybe<Scalars['Boolean']['output']>;
+    opdsShowOnlyUnreadChapters?: Maybe<Scalars['Boolean']['output']>;
+    opdsSkipChapterMetadataFeed?: Maybe<Scalars['Boolean']['output']>;
+    opdsUseBinaryFileSizes?: Maybe<Scalars['Boolean']['output']>;
+    serveConversions?: Maybe<Array<SettingsDownloadConversion>>;
+    syncDataCategories?: Maybe<Scalars['Boolean']['output']>;
+    syncDataChapters?: Maybe<Scalars['Boolean']['output']>;
+    syncDataHistory?: Maybe<Scalars['Boolean']['output']>;
+    syncDataManga?: Maybe<Scalars['Boolean']['output']>;
+    syncDataTracking?: Maybe<Scalars['Boolean']['output']>;
+    syncInterval?: Maybe<Scalars['Duration']['output']>;
+    syncYomiApiKey?: Maybe<Scalars['String']['output']>;
+    syncYomiEnabled?: Maybe<Scalars['Boolean']['output']>;
+    syncYomiHost?: Maybe<Scalars['String']['output']>;
+    updateMangas?: Maybe<Scalars['Boolean']['output']>;
+};
+
+export type UserSettingsType = UserSettings & {
+    __typename?: 'UserSettingsType';
+    autoDownloadIgnoreReUploads: Scalars['Boolean']['output'];
+    autoDownloadNewChapters: Scalars['Boolean']['output'];
+    autoDownloadNewChaptersLimit: Scalars['Int']['output'];
+    excludeCompleted: Scalars['Boolean']['output'];
+    excludeEntryWithUnreadChapters: Scalars['Boolean']['output'];
+    excludeNotStarted: Scalars['Boolean']['output'];
+    excludeUnreadChapters: Scalars['Boolean']['output'];
+    koreaderSyncChecksumMethod: KoreaderSyncChecksumMethod;
+    koreaderSyncPercentageTolerance: Scalars['Float']['output'];
+    koreaderSyncStrategyBackward: KoreaderSyncConflictStrategy;
+    koreaderSyncStrategyForward: KoreaderSyncConflictStrategy;
+    opdsCbzMimetype: CbzMediaType;
+    opdsChapterSortOrder: SortOrder;
+    opdsEnablePageReadProgress: Scalars['Boolean']['output'];
+    opdsItemsPerPage: Scalars['Int']['output'];
+    opdsMarkAsReadOnDownload: Scalars['Boolean']['output'];
+    opdsShowOnlyDownloadedChapters: Scalars['Boolean']['output'];
+    opdsShowOnlyUnreadChapters: Scalars['Boolean']['output'];
+    opdsSkipChapterMetadataFeed: Scalars['Boolean']['output'];
+    opdsUseBinaryFileSizes: Scalars['Boolean']['output'];
+    serveConversions: Array<SettingsDownloadConversionType>;
+    syncDataCategories: Scalars['Boolean']['output'];
+    syncDataChapters: Scalars['Boolean']['output'];
+    syncDataHistory: Scalars['Boolean']['output'];
+    syncDataManga: Scalars['Boolean']['output'];
+    syncDataTracking: Scalars['Boolean']['output'];
+    syncInterval: Scalars['Duration']['output'];
+    syncYomiApiKey: Scalars['String']['output'];
+    syncYomiEnabled: Scalars['Boolean']['output'];
+    syncYomiHost: Scalars['String']['output'];
+    updateMangas: Scalars['Boolean']['output'];
 };
 
 export type ValidateBackupInput = {

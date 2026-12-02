@@ -33,22 +33,7 @@ export const SERVER_SETTINGS = gql`
         # downloader
         downloadAsCbz
         downloadsPath
-        autoDownloadNewChapters
-        excludeEntryWithUnreadChapters
-        autoDownloadNewChaptersLimit
-        autoDownloadIgnoreReUploads
         downloadConversions {
-            mimeType
-            target
-            compressionLevel
-            headers {
-                name
-                value
-            }
-            callTimeout
-            connectTimeout
-        }
-        serveConversions {
             mimeType
             target
             compressionLevel
@@ -64,11 +49,7 @@ export const SERVER_SETTINGS = gql`
         maxSourcesInParallel
 
         # updater
-        excludeUnreadChapters
-        excludeNotStarted
-        excludeCompleted
         globalUpdateInterval
-        updateMangas
 
         # Authentication
         authMode
@@ -110,23 +91,6 @@ export const SERVER_SETTINGS = gql`
         flareSolverrSessionTtl
         flareSolverrAsResponseFallback
 
-        # OPDS
-        opdsUseBinaryFileSizes
-        opdsItemsPerPage
-        opdsEnablePageReadProgress
-        opdsMarkAsReadOnDownload
-        opdsShowOnlyUnreadChapters
-        opdsShowOnlyDownloadedChapters
-        opdsChapterSortOrder
-        opdsCbzMimetype
-        opdsSkipChapterMetadataFeed
-
-        # KOReader sync
-        koreaderSyncChecksumMethod
-        koreaderSyncStrategyBackward
-        koreaderSyncStrategyForward
-        koreaderSyncPercentageTolerance
-
         # Database
         databaseType
         databaseUrl
@@ -138,16 +102,5 @@ export const SERVER_SETTINGS = gql`
 
         # WebView
         kcefEnabled
-
-        # Sync
-        syncDataCategories
-        syncDataChapters
-        syncDataHistory
-        syncDataManga
-        syncDataTracking
-        syncInterval
-        syncYomiApiKey
-        syncYomiEnabled
-        syncYomiHost
     }
 `;

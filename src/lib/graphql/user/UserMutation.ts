@@ -7,6 +7,7 @@
  */
 
 import gql from 'graphql-tag';
+import { USER_SETTINGS } from '@/lib/graphql/user/UserFragments.ts';
 
 export const USER_LOGIN = gql`
     mutation USER_LOGIN($password: String!, $username: String!) {
@@ -21,6 +22,28 @@ export const REFRESH_ACCESS_TOKEN = gql`
     mutation REFRESH_ACCESS_TOKEN($refreshToken: String!) {
         refreshToken(input: { refreshToken: $refreshToken }) {
             accessToken
+        }
+    }
+`;
+
+export const RESET_USER_SETTINGS = gql`
+    ${USER_SETTINGS}
+    mutation RESET_USER_SETTINGS($input: ResetUserSettingsInput!) {
+        resetUserSettings(input: $input) {
+            userSettings {
+                ...USER_SETTINGS
+            }
+        }
+    }
+`;
+
+export const UPDATE_USER_SETTINGS = gql`
+    ${USER_SETTINGS}
+    mutation UPDATE_USER_SETTINGS($input: SetUserSettingsInput!) {
+        setUserSettings(input: $input) {
+            userSettings {
+                ...USER_SETTINGS
+            }
         }
     }
 `;

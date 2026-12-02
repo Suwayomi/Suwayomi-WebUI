@@ -19,7 +19,7 @@ import { t as translate } from '@lingui/core/macro';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { CheckboxContainer } from '@/base/components/inputs/CheckboxContainer.ts';
 import { CheckboxInput } from '@/base/components/inputs/CheckboxInput.tsx';
-import type { GlobalUpdateSkipEntriesSettings, ServerSettings } from '@/features/settings/Settings.types.ts';
+import type { GlobalUpdateSkipEntriesSettings, UserSettings } from '@/features/settings/Settings.types.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import { GLOBAL_UPDATE_SKIP_ENTRIES_TO_TRANSLATION } from '@/features/settings/Settings.constants.ts';
 import { Notifications } from '@/base/notification/Notifications.ts';
@@ -47,17 +47,17 @@ const getSkipMangasText = (settings: GlobalUpdateSkipEntriesSettings) => {
     return skipSettings.join(', ');
 };
 
-const extractSkipEntriesSettings = (serverSettings: ServerSettings): GlobalUpdateSkipEntriesSettings => ({
-    excludeCompleted: serverSettings.excludeCompleted,
-    excludeNotStarted: serverSettings.excludeNotStarted,
-    excludeUnreadChapters: serverSettings.excludeUnreadChapters,
+const extractSkipEntriesSettings = (settings: UserSettings): GlobalUpdateSkipEntriesSettings => ({
+    excludeCompleted: settings.excludeCompleted,
+    excludeNotStarted: settings.excludeNotStarted,
+    excludeUnreadChapters: settings.excludeUnreadChapters,
 });
 
-export const GlobalUpdateSettingsEntries = ({ serverSettings }: { serverSettings: ServerSettings }) => {
+export const GlobalUpdateSettingsEntries = ({ userSettings }: { userSettings: UserSettings }) => {
     const { t } = useLingui();
 
-    const globalUpdateSettings = extractSkipEntriesSettings(serverSettings);
-    const [mutateSettings] = requestManager.useUpdateServerSettings();
+    const globalUpdateSettings = extractSkipEntriesSettings(userSettings);
+    const [mutateSettings] = requestManager.useUpdateUserSettings();
 
     const [dialogSettings, setDialogSettings] = useState<GlobalUpdateSkipEntriesSettings>(
         globalUpdateSettings ?? ({} as GlobalUpdateSkipEntriesSettings),
@@ -79,7 +79,7 @@ export const GlobalUpdateSettingsEntries = ({ serverSettings }: { serverSettings
         }
 
         try {
-            await mutateSettings({ variables: { input: { settings: dialogSettings } } });
+            await mutateSettings({ variables: { input: { userSettings: dialogSettings } } });
         } catch (e) {
             Notifications.error(t`Failed to save changes`, getErrorMessage(e));
         }

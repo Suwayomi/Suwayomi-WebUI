@@ -20,7 +20,7 @@ import type {
     SettingsDownloadConversionHeader,
 } from '@/lib/graphql/generated/graphql-base.types.ts';
 import type { MetadataHistorySettings } from '@/features/history/History.types.ts';
-import type { GetServerSettingsQuery } from '@/lib/graphql/generated/graphql.ts';
+import type { GetServerSettingsQuery, GetUserSettingsQuery } from '@/lib/graphql/generated/graphql.ts';
 
 export type MetadataServerSettingKeys = keyof MetadataServerSettings;
 
@@ -43,6 +43,8 @@ export interface ISearchSettings {
 
 export type ServerSettings = Omit<GetServerSettingsQuery['settings'], '__typename'>;
 
+export type UserSettings = Omit<GetUserSettingsQuery['userSettings'], '__typename'>;
+
 export type WebUISettingsType = Pick<
     ServerSettings,
     | 'webUIFlavor'
@@ -54,11 +56,11 @@ export type WebUISettingsType = Pick<
 >;
 
 export type GlobalUpdateSkipEntriesSettings = Pick<
-    ServerSettings,
+    UserSettings,
     'excludeUnreadChapters' | 'excludeNotStarted' | 'excludeCompleted'
 >;
 
-export type LibrarySettingsType = Pick<ServerSettings, 'updateMangas'>;
+export type LibrarySettingsType = Pick<UserSettings, 'updateMangas'>;
 
 export enum ImageProcessingTargetMode {
     DISABLED = 'disabled',
