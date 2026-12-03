@@ -2166,6 +2166,7 @@ export type PartialUserSettingsType = UserSettings & {
     koreaderSyncPercentageTolerance?: Maybe<Scalars['Float']['output']>;
     koreaderSyncStrategyBackward?: Maybe<KoreaderSyncConflictStrategy>;
     koreaderSyncStrategyForward?: Maybe<KoreaderSyncConflictStrategy>;
+    markDuplicateReadChaptersAsRead?: Maybe<Scalars['Boolean']['output']>;
     opdsCbzMimetype?: Maybe<CbzMediaType>;
     opdsChapterSortOrder?: Maybe<SortOrder>;
     opdsEnablePageReadProgress?: Maybe<Scalars['Boolean']['output']>;
@@ -2200,6 +2201,7 @@ export type PartialUserSettingsTypeInput = {
     koreaderSyncPercentageTolerance?: InputMaybe<Scalars['Float']['input']>;
     koreaderSyncStrategyBackward?: InputMaybe<KoreaderSyncConflictStrategy>;
     koreaderSyncStrategyForward?: InputMaybe<KoreaderSyncConflictStrategy>;
+    markDuplicateReadChaptersAsRead?: InputMaybe<Scalars['Boolean']['input']>;
     opdsCbzMimetype?: InputMaybe<CbzMediaType>;
     opdsChapterSortOrder?: InputMaybe<SortOrder>;
     opdsEnablePageReadProgress?: InputMaybe<Scalars['Boolean']['input']>;
@@ -3762,6 +3764,7 @@ export type UserSettings = {
     koreaderSyncPercentageTolerance?: Maybe<Scalars['Float']['output']>;
     koreaderSyncStrategyBackward?: Maybe<KoreaderSyncConflictStrategy>;
     koreaderSyncStrategyForward?: Maybe<KoreaderSyncConflictStrategy>;
+    markDuplicateReadChaptersAsRead?: Maybe<Scalars['Boolean']['output']>;
     opdsCbzMimetype?: Maybe<CbzMediaType>;
     opdsChapterSortOrder?: Maybe<SortOrder>;
     opdsEnablePageReadProgress?: Maybe<Scalars['Boolean']['output']>;
@@ -3797,6 +3800,7 @@ export type UserSettingsType = UserSettings & {
     koreaderSyncPercentageTolerance: Scalars['Float']['output'];
     koreaderSyncStrategyBackward: KoreaderSyncConflictStrategy;
     koreaderSyncStrategyForward: KoreaderSyncConflictStrategy;
+    markDuplicateReadChaptersAsRead: Scalars['Boolean']['output'];
     opdsCbzMimetype: CbzMediaType;
     opdsChapterSortOrder: SortOrder;
     opdsEnablePageReadProgress: Scalars['Boolean']['output'];
