@@ -460,6 +460,10 @@ msgstr "Advanced search mode"
 msgid "After changing this setting go to the \"About\" page and check for a webUI update and install it"
 msgstr "After changing this setting go to the \"About\" page and check for a webUI update and install it"
 
+#: src/features/settings/components/globalUpdate/GlobalUpdateSettings.tsx
+msgid "After fetching chapters, mark a chapter as read if a chapter with the same number was already read, e.g. from another scanlator"
+msgstr "After fetching chapters, mark a chapter as read if a chapter with the same number was already read, e.g. from another scanlator"
+
 #: src/features/extension/info/components/Meta.tsx
 msgid "Age rating"
 msgstr "Age rating"
@@ -2583,6 +2587,10 @@ msgstr "Mark as unread"
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Mark chapters as read on download"
 msgstr "Mark chapters as read on download"
+
+#: src/features/settings/components/globalUpdate/GlobalUpdateSettings.tsx
+msgid "Mark duplicate read chapters as read"
+msgstr "Mark duplicate read chapters as read"
 
 #: src/features/chapter/components/actions/ChapterActionMenuItems.tsx
 msgid "Mark previous as read"

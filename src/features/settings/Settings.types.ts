@@ -60,7 +60,7 @@ export type GlobalUpdateSkipEntriesSettings = Pick<
     'excludeUnreadChapters' | 'excludeNotStarted' | 'excludeCompleted'
 >;
 
-export type LibrarySettingsType = Pick<UserSettings, 'updateMangas'>;
+export type LibrarySettingsType = Pick<UserSettings, 'updateMangas' | 'markDuplicateReadChaptersAsRead'>;
 
 export enum ImageProcessingTargetMode {
     DISABLED = 'disabled',
