@@ -3,8 +3,9 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-01-12T20:43:50.902Z\n"
-"PO-Revision-Date: 2026-10-14 16:51+0000\n"
-"Last-Translator: Yuno <32964925+marionetteproxy@users.noreply.github.com>\n"
+"PO-Revision-Date: 2026-12-12 11:51+0000\n"
+"Last-Translator: marionetteproxy "
+"<32964925+marionetteproxy@users.noreply.github.com>\n"
 "Language-Team: Portuguese <https://hosted.weblate.org/projects/suwayomi/"
 "suwayomi-webui/pt/>\n"
 "Language: pt\n"
@@ -12,7 +13,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 "X-Message-Format: ICU\n"
 
 #: src/features/navigation-bar/NavigationBar.constants.ts
@@ -263,7 +264,9 @@ msgstr "Exibir brevemente o modo atual quando o leitor é aberto ou o modo foi a
 
 #: src/features/reader/settings/behaviour/ReaderBehaviourSettings.tsx
 msgid "Briefly show tap zone layout preview when reader is opened or layout got changed"
-msgstr "Exibir brevemente a prévia do layout de zonas de toque ao abrir o leitor ou mudar o layout"
+msgstr ""
+"Mostrar brevemente uma pré-visualização das zonas de toque ao abrir o leitor "
+"ou ao alterar a disposição"
 
 #: src/features/theme/Themes.ts
 msgid "Bright Pink"
@@ -841,7 +844,7 @@ msgstr "Fila de transferências"
 
 #: src/features/chapter/Chapter.constants.ts
 msgid "Download selected"
-msgstr "Trasnferir selecionados"
+msgstr "Transferir selecionados"
 
 #: src/features/chapter/components/cards/ChapterCard.tsx
 #: src/features/chapter/components/ChapterOptions.tsx
@@ -1330,7 +1333,7 @@ msgstr "Lavanda"
 
 #: src/features/reader/settings/ReaderSettings.constants.tsx
 msgid "Layout"
-msgstr "Leiaute"
+msgstr "Disposição"
 
 #: src/features/reader/overlay/progress-bar/settings/components/ReaderSettingProgressBarPosition.tsx
 msgid "Left"
@@ -3546,3 +3549,15 @@ msgstr "Transferir"
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "SyncYomi enabled"
 msgstr "SyncYomi ativado"
+
+#: src/base/AppInitializer.ts
+msgid "Loading server settings…"
+msgstr "A carregar as definições do servidor…"
+
+#: src/base/AppInitializer.ts
+msgid "Unable to load client settings"
+msgstr "Não foi possível carregar as definições do cliente"
+
+#: src/base/AppInitializer.ts
+msgid "Unable to load server settings"
+msgstr "Não foi possível carregar as definições do servidor"

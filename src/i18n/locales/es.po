@@ -3,8 +3,9 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-01-12T20:43:50.820Z\n"
-"PO-Revision-Date: 2026-10-14 16:51+0000\n"
-"Last-Translator: Clara Bujeda <cbujeda@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-13 12:51+0000\n"
+"Last-Translator: Humberto Teran "
+"<beehrtbeehrt@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/suwayomi/"
 "suwayomi-webui/es/>\n"
 "Language: es\n"
@@ -12,7 +13,7 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 "X-Message-Format: ICU\n"
 
 #: src/features/navigation-bar/NavigationBar.constants.ts
@@ -3968,3 +3969,7 @@ msgid "An entry can not be in the Default category and other categories at the s
 msgstr ""
 "Una entrada no puede pertenecer a la categoría por defecto y a otras "
 "categorías al mismo tiempo."
+
+#: src/features/settings/Settings.constants.ts
+msgid "Weekly"
+msgstr "Semanal"
