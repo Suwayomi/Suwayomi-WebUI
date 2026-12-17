@@ -316,7 +316,6 @@ export class Chapters {
             Notifications.success(
                 /* lingui-extract-ignore */
                 i18n.t({ ...CHAPTER_ACTION_TO_TRANSLATION[action].success, values: { count: itemCount } }),
-                'success',
             );
         } catch (e) {
             Notifications.error(
