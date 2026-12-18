@@ -164,7 +164,7 @@ const BaseReaderPage = ({
                 filter: getCustomFilterString(customFilter),
                 ...applyCSS(marginTop !== undefined, { marginTop: `${marginTop}px` }),
             }}
-            hideImgSx={{
+            hideImgStyle={{
                 visibility: 'hidden',
                 minWidth: 0,
                 minHeight: 0,
