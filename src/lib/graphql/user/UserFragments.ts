@@ -32,6 +32,7 @@ export const USER_SETTINGS = gql`
         excludeNotStarted
         excludeCompleted
         updateMangas
+        markDuplicateReadChaptersAsRead
 
         # OPDS
         opdsUseBinaryFileSizes

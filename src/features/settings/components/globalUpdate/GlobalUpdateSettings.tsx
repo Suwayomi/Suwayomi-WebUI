@@ -23,7 +23,7 @@ import { Notifications } from '@/base/notification/Notifications.ts';
 
 export const GlobalUpdateSettings = ({
     serverSettings: { globalUpdateInterval },
-    userSettings: { updateMangas },
+    userSettings: { updateMangas, markDuplicateReadChaptersAsRead },
     userSettings,
     categories,
 }: {
@@ -70,6 +70,17 @@ export const GlobalUpdateSettings = ({
                     edge="end"
                     checked={updateMangas}
                     onChange={(e) => updateSetting('updateMangas', e.target.checked)}
+                />
+            </ListItem>
+            <ListItem>
+                <ListItemText
+                    primary={t`Mark duplicate read chapters as read`}
+                    secondary={t`After fetching chapters, mark a chapter as read if a chapter with the same number was already read, e.g. from another scanlator`}
+                />
+                <Switch
+                    edge="end"
+                    checked={markDuplicateReadChaptersAsRead}
+                    onChange={(e) => updateSetting('markDuplicateReadChaptersAsRead', e.target.checked)}
                 />
             </ListItem>
         </List>
