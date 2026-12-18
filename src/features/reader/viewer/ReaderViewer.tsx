@@ -13,7 +13,7 @@ import { useTheme } from '@mui/material/styles';
 import { useLocation } from 'react-router-dom';
 import { useMergedRef } from '@mantine/hooks';
 import type { RouteStateReader } from '@/features/reader/Reader.types.ts';
-import { PageInViewportType, ReaderResumeMode, ReadingDirection, ReadingMode } from '@/features/reader/Reader.types.ts';
+import { PageInViewportType, ReadingDirection, ReadingMode } from '@/features/reader/Reader.types.ts';
 import { MediaQuery } from '@/base/utils/MediaQuery.tsx';
 import { ReaderControls } from '@/features/reader/services/ReaderControls.ts';
 import {
@@ -43,6 +43,7 @@ import type { NavbarContextType } from '@/features/navigation-bar/NavigationBar.
 import { useReaderPreserveScrollPosition } from '@/features/reader/viewer/hooks/useReaderPreserveScrollPosition.ts';
 
 import type { ChapterIdInfo } from '@/features/chapter/Chapter.types.ts';
+import { Chapters } from '@/features/chapter/services/Chapters.ts';
 import {
     getReaderAutoScrollStore,
     getReaderStore,
@@ -114,7 +115,7 @@ const BaseReaderViewer = ({
         shouldShowTransitionPage: state.shouldShowTransitionPage,
     }));
     const safeAreaInset = useReaderSettingsStore('safeAreaInset');
-    const { resumeMode = ReaderResumeMode.START } = useLocation<RouteStateReader>().state ?? STABLE_EMPTY_OBJECT;
+    const { resumeMode } = useLocation<RouteStateReader>().state ?? STABLE_EMPTY_OBJECT;
 
     const scrollElementRef = useRef<HTMLDivElement | null>(null);
     const mergedRef = useMergedRef(ref, scrollElementRef);
@@ -385,7 +386,7 @@ const BaseReaderViewer = ({
                             isLeadingChapter,
                             isTrailingChapter,
                             visibleChapters.resumeMode,
-                            resumeMode,
+                            resumeMode ?? Chapters.getReaderResumeMode(chapter),
                         )}
                         pageGap={pageGap}
                         imagePreLoadAmount={imagePreLoadAmount}
