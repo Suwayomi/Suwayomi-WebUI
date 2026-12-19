@@ -15,6 +15,7 @@ import type { IReaderSettings, ReaderPagerProps, ReaderStatePages } from '@/feat
 import { ReaderResumeMode, ReaderTransitionPageMode } from '@/features/reader/Reader.types.ts';
 import { applyStyles } from '@/base/utils/ApplyStyles.ts';
 import { isContinuousReadingMode } from '@/features/reader/settings/ReaderSettings.utils.tsx';
+import { MUIUtil } from '@/lib/mui/MUI.util.ts';
 
 const getPreviousCurrentPageIndex = (resumeMode: ReaderResumeMode): number =>
     resumeMode === ReaderResumeMode.END ? Number.MAX_SAFE_INTEGER : -1;
@@ -107,12 +108,12 @@ const BaseBasePager = ({
         <Box
             ref={ref}
             {...slots?.boxProps}
-            sx={[
+            sx={MUIUtil.mergeSx(
                 {
                     width: 'fit-content',
                     height: 'fit-content',
                 },
-                ...(Array.isArray(slots?.boxProps?.sx) ? (slots?.boxProps?.sx ?? []) : [slots?.boxProps?.sx]),
+                slots?.boxProps?.sx,
                 // hide pager, without actually unmounting it to prevent re-renders, while a chapter transition page is taking up the full screen
                 applyStyles(
                     !isContinuousReadingMode(readingMode) && isATransitionPageVisible(transitionPageMode, readingMode),
@@ -124,7 +125,7 @@ const BaseBasePager = ({
                         p: 0,
                     },
                 ),
-            ]}
+            )}
         >
             {pages.map((page, pagesIndex) =>
                 createPage(

@@ -38,6 +38,7 @@ import {
     useReaderProgressBarStore,
     useReaderSettingsStore,
 } from '@/features/reader/stores/ReaderStore.ts';
+import { MUIUtil } from '@/lib/mui/MUI.util.ts';
 
 const BaseReaderProgressBar = ({
     slotProps,
@@ -160,15 +161,11 @@ const BaseReaderProgressBar = ({
                 <ReaderProgressBarPageNumber
                     {...slotProps?.progressBarPageTexts?.base}
                     {...slotProps?.progressBarPageTexts?.current}
-                    sx={[
+                    sx={MUIUtil.mergeSx(
                         { width: `${totalPagesTextWidth}px` },
-                        ...(Array.isArray(slotProps?.progressBarPageTexts?.base?.sx)
-                            ? (slotProps?.progressBarPageTexts?.base?.sx ?? [])
-                            : [slotProps?.progressBarPageTexts?.base?.sx]),
-                        ...(Array.isArray(slotProps?.progressBarPageTexts?.current?.sx)
-                            ? (slotProps?.progressBarPageTexts?.current?.sx ?? [])
-                            : [slotProps?.progressBarPageTexts?.current?.sx]),
-                    ]}
+                        slotProps?.progressBarPageTexts?.base?.sx,
+                        slotProps?.progressBarPageTexts?.current?.sx,
+                    )}
                     onClick={() => ReaderControls.openPage('previous', 'ltr', false)}
                 >
                     {currentPage.name}
@@ -223,17 +220,11 @@ const BaseReaderProgressBar = ({
                     ref={totalPagesTextRef}
                     {...slotProps?.progressBarPageTexts?.base}
                     {...slotProps?.progressBarPageTexts?.total}
-                    sx={[
-                        {
-                            minWidth: 'unset',
-                        },
-                        ...(Array.isArray(slotProps?.progressBarPageTexts?.base?.sx)
-                            ? (slotProps?.progressBarPageTexts?.base?.sx ?? [])
-                            : [slotProps?.progressBarPageTexts?.base?.sx]),
-                        ...(Array.isArray(slotProps?.progressBarPageTexts?.total?.sx)
-                            ? (slotProps?.progressBarPageTexts?.total?.sx ?? [])
-                            : [slotProps?.progressBarPageTexts?.total?.sx]),
-                    ]}
+                    sx={MUIUtil.mergeSx(
+                        { minWidth: 'unset' },
+                        slotProps?.progressBarPageTexts?.base?.sx,
+                        slotProps?.progressBarPageTexts?.total?.sx,
+                    )}
                     onClick={() => ReaderControls.openPage('next', 'ltr', false)}
                 >
                     {totalPages}

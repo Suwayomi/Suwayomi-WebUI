@@ -200,15 +200,10 @@ export const SpinnerImage = ({ ref, ...props }: SpinnerImageProps) => {
                 <Box
                     component="img"
                     key={`${src}_${imgLoadRetryKey}_${retryKeyPrefix}`}
-                    sx={[
-                        ...(Array.isArray(imgSx) ? (imgSx ?? []) : [imgSx]),
-                        applyStyles(shouldHideImage, {
-                            ...hideImgSx,
-                            ...applyStyles(!hideImgSx && !hideImgStyle, {
-                                display: 'none',
-                            }),
-                        }),
-                    ]}
+                    sx={MUIUtil.mergeSx(
+                        imgSx,
+                        applyStyles(shouldHideImage, hideImgSx ?? (!hideImgStyle && { display: 'none' })),
+                    )}
                     style={{
                         ...imgStyle,
                         ...applyCSS(shouldHideImage, hideImgStyle ?? {}),
