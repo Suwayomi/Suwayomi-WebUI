@@ -25,7 +25,7 @@ msgstr "— State: {0}"
 msgid "{0, plural, one {# chapter} other {# chapters}}"
 msgstr "{0, plural, one {# chapter} other {# chapters}}"
 
-#. placeholder {0}: downloadSettings.autoDownloadNewChaptersLimit
+#. placeholder {0}: userSettings.autoDownloadNewChaptersLimit
 #: src/features/downloads/screens/DownloadSettings.tsx
 msgid "{0, plural, one {# Chapter} other {# Chapters}}"
 msgstr "{0, plural, one {# Chapter} other {# Chapters}}"
@@ -147,11 +147,11 @@ msgstr "{availableUpdates, plural, one {# update available} other {# updates ava
 msgid "{categoryCount, plural, one {# category} other {# categories}}"
 msgstr "{categoryCount, plural, one {# category} other {# categories}}"
 
-#: src/features/notifications/services/LibraryUpdateNotifier.ts
+#: src/features/updates/LibraryUpdateNotifier.ts
 msgid "{count, plural, one {# new chapter} other {# new chapters}}"
 msgstr "{count, plural, one {# new chapter} other {# new chapters}}"
 
-#: src/features/notifications/services/LibraryUpdateNotifier.ts
+#: src/features/updates/LibraryUpdateNotifier.ts
 msgid "{count, plural, one {#+ new chapter} other {#+ new chapters}}"
 msgstr "{count, plural, one {#+ new chapter} other {#+ new chapters}}"
 
@@ -317,7 +317,7 @@ msgstr "{currentAutoUpdateIntervalHours}h"
 msgid "{currentDownloadAheadLimit, plural, one {# Chapter} other {# Chapters}}"
 msgstr "{currentDownloadAheadLimit, plural, one {# Chapter} other {# Chapters}}"
 
-#: src/features/notifications/services/LibraryUpdateNotifier.ts
+#: src/features/updates/LibraryUpdateNotifier.ts
 msgid "{entryCount, plural, one {in # entry} other {in # entries}}"
 msgstr "{entryCount, plural, one {in # entry} other {in # entries}}"
 
@@ -659,6 +659,10 @@ msgstr "Badges"
 msgid "Basic Authentication"
 msgstr "Basic Authentication"
 
+#: src/base/notification/BasicAuthDeprecationReminder.ts
+msgid "Basic Authentication deprecation"
+msgstr "Basic Authentication deprecation"
+
 #: src/features/reader/settings/ReaderSettings.constants.tsx
 msgid "Behaviour"
 msgstr "Behaviour"
@@ -841,6 +845,10 @@ msgstr "Category selection dialog"
 msgid "CBZ MIME-Type"
 msgstr "CBZ MIME-Type"
 
+#: src/base/notification/BasicAuthDeprecationReminder.ts
+msgid "Change"
+msgstr "Change"
+
 #: src/features/manga/Manga.constants.ts
 msgid "Change categories"
 msgstr "Change categories"
@@ -912,6 +920,10 @@ msgstr "Check for new cover and details when updating library"
 #: src/features/source/browse/screens/SourceMangas.tsx
 msgid "Check out"
 msgstr "Check out"
+
+#: src/base/AppInitializer.ts
+msgid "Checking for authentication…"
+msgstr "Checking for authentication…"
 
 #: src/features/app-updates/components/VersionInfo.tsx
 msgid "Checking for update"
@@ -1316,6 +1328,10 @@ msgstr "Creating theme…"
 #: src/features/theme/Themes.ts
 msgid "Crimson"
 msgstr "Crimson"
+
+#: src/features/reader/settings/layout/ReaderLayoutSettings.tsx
+msgid "Crop borders"
+msgstr "Crop borders"
 
 #: src/features/migration/components/MigrationDestinationSourceList.tsx
 msgid "Current source"
@@ -2432,9 +2448,21 @@ msgstr "Links"
 msgid "List"
 msgstr "List"
 
+#: src/base/AppInitializer.ts
+msgid "Loading client settings…"
+msgstr "Loading client settings…"
+
+#: src/base/AppInitializer.ts
+msgid "Loading server settings…"
+msgstr "Loading server settings…"
+
 #: src/features/theme/components/ThemePreview.tsx
 msgid "Loading theme fonts…"
 msgstr "Loading theme fonts…"
+
+#: src/base/AppInitializer.ts
+msgid "Loading user settings…"
+msgstr "Loading user settings…"
 
 #: src/base/components/settings/SelectSetting.tsx
 msgid "Loading…"
@@ -3001,13 +3029,14 @@ msgstr "Page"
 msgid "Page gap"
 msgstr "Page gap"
 
-#: src/features/chapter/components/cards/ChapterCard.tsx
+#: src/features/chapter/services/Chapters.ts
 msgid "Page: {page}"
 msgstr "Page: {page}"
 
-#: src/features/chapter/components/cards/ChapterCard.tsx
-msgid "Page: {page}/{pageCount}"
-msgstr "Page: {page}/{pageCount}"
+#. placeholder {0}: chapter.pageCount
+#: src/features/chapter/services/Chapters.ts
+msgid "Page: {page}/{0}"
+msgstr "Page: {page}/{0}"
 
 #: src/features/browse/screens/BrowseSettings.tsx
 msgid "Parallel source requests"
@@ -3893,6 +3922,10 @@ msgstr "Target mode"
 msgid "That haven't been started"
 msgstr "That haven't been started"
 
+#: src/base/notification/BasicAuthDeprecationReminder.ts
+msgid "The \"Basic Authentication\" mode is deprecated and will be removed in the future. Switch to another authentication mode"
+msgstr "The \"Basic Authentication\" mode is deprecated and will be removed in the future. Switch to another authentication mode"
+
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "The address of the FlareSolverr server"
 msgstr "The address of the FlareSolverr server"
@@ -4007,6 +4040,10 @@ msgstr "This icon will be shown on the system that is running the server"
 msgid "This is the latest version"
 msgstr "This is the latest version"
 
+#: src/features/settings/Settings.constants.ts
+msgid "This mode is deprecated and will be removed in the future"
+msgstr "This mode is deprecated and will be removed in the future"
+
 #: src/features/source/browse/components/SourceOptions.tsx
 msgid "This will delete the saved search \"{savedSearch}\""
 msgstr "This will delete the saved search \"{savedSearch}\""
@@ -4103,6 +4140,14 @@ msgstr "Type"
 msgid "UI Login"
 msgstr "UI Login"
 
+#: src/base/AppInitializer.ts
+msgid "Unable to determine authentication"
+msgstr "Unable to determine authentication"
+
+#: src/base/AppInitializer.ts
+msgid "Unable to load client settings"
+msgstr "Unable to load client settings"
+
 #: src/features/backup/screens/Backup.tsx
 #: src/features/browse/extensions/Extensions.tsx
 #: src/features/browse/screens/BrowseSettings.tsx
@@ -4144,9 +4189,17 @@ msgstr "Unable to load data"
 msgid "Unable to load extension stores"
 msgstr "Unable to load extension stores"
 
+#: src/base/AppInitializer.ts
+msgid "Unable to load server settings"
+msgstr "Unable to load server settings"
+
 #: src/features/migration/screens/MigrationSelectDestinationSources.tsx
 msgid "Unable to load sources"
 msgstr "Unable to load sources"
+
+#: src/base/AppInitializer.ts
+msgid "Unable to load user settings"
+msgstr "Unable to load user settings"
 
 #: src/features/migration/MigrationManager.ts
 #: src/features/settings/screens/ServerSettings.tsx
@@ -4290,6 +4343,10 @@ msgstr "Use the latest released version."
 #: src/features/settings/Settings.constants.ts
 msgid "Use the version that was delivered with the server release"
 msgstr "Use the version that was delivered with the server release"
+
+#: src/features/backup/Backup.constants.ts
+msgid "User settings"
+msgstr "User settings"
 
 #: src/base/components/modals/LoginDialog.tsx
 #: src/features/authentication/screens/LoginPage.tsx

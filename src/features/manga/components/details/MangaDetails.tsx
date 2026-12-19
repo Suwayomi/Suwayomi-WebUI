@@ -20,7 +20,6 @@ import ButtonGroup from '@mui/material/ButtonGroup';
 import { useLingui } from '@lingui/react/macro';
 import { t as translate } from '@lingui/core/macro';
 import { CustomTooltip } from '@/base/components/CustomTooltip.tsx';
-import { makeToast } from '@/base/utils/Toast.ts';
 import { Mangas } from '@/features/manga/services/Mangas.ts';
 import { SpinnerImage } from '@/base/components/SpinnerImage.tsx';
 import { FlexWrapButton } from '@/base/components/buttons/FlexWrapButton.tsx';
@@ -58,6 +57,7 @@ import { IconWebView } from '@/assets/icons/IconWebView.tsx';
 import { MediaQuery } from '@/base/utils/MediaQuery.tsx';
 import { copyToClipboard } from '@/lib/HelperFunctions.ts';
 import { ClipBoardGuard } from '@/base/components/guard/ClipBoardGuard.tsx';
+import { Notifications } from '@/base/notification/Notifications.ts';
 
 const DetailsWrapper = styled('div')(({ theme }) => ({
     display: 'flex',
@@ -66,7 +66,7 @@ const DetailsWrapper = styled('div')(({ theme }) => ({
     padding: theme.spacing(1),
     [theme.breakpoints.up('md')]: {
         flexBasis: '40%',
-        height: 'calc(100vh - 64px)',
+        height: 'calc(100dvh - 64px)',
         overflowY: 'auto',
     },
 }));
@@ -97,8 +97,8 @@ const TopContentWrapper = ({
                 }}
             >
                 <SpinnerImage
-                    spinnerStyle={{ display: 'none' }}
-                    imgStyle={{
+                    spinnerSx={{ display: 'none' }}
+                    imgSx={{
                         position: 'absolute',
                         top: 0,
                         left: 0,
@@ -120,7 +120,7 @@ const TopContentWrapper = ({
                                 left: 0,
                                 width: '100%',
                                 height: '100%',
-                                background: `linear-gradient(to top, ${theme.palette.background.default}, transparent 100%, transparent 1px),linear-gradient(to right, ${theme.palette.background.default}, transparent 50%, transparent 1px),linear-gradient(to bottom, ${theme.palette.background.default}, transparent 50%, transparent 1px),linear-gradient(to left, ${theme.palette.background.default}, transparent 50%, transparent 1px)`,
+                                background: `linear-gradient(to top, ${theme.vars.palette.background.default}, transparent 100%, transparent 1px),linear-gradient(to right, ${theme.vars.palette.background.default}, transparent 50%, transparent 1px),linear-gradient(to bottom, ${theme.vars.palette.background.default}, transparent 50%, transparent 1px),linear-gradient(to left, ${theme.vars.palette.background.default}, transparent 50%, transparent 1px)`,
                                 backdropFilter: 'blur(4.5px) brightness(0.75)',
                             }),
                     }}
@@ -237,7 +237,7 @@ export const MangaDetails = ({
 
     useEffect(() => {
         if (!manga.source) {
-            makeToast(t`Could not find source. Check your installed extensions.`, 'error');
+            Notifications.error(t`Could not find source. Check your installed extensions.`);
         }
     }, [manga.source, t]);
 

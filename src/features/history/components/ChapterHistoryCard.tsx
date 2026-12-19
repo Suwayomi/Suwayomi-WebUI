@@ -54,7 +54,7 @@ export const ChapterHistoryCard = memo(
                         ReaderService.openReader(chapter);
                     }}
                     sx={{
-                        color: (theme) => theme.palette.text[chapter.isRead ? 'disabled' : 'primary'],
+                        color: (theme) => theme.vars.palette.text[chapter.isRead ? 'disabled' : 'primary'],
                     }}
                 >
                     <ListCardContent sx={{ justifyContent: 'space-between' }}>
@@ -72,7 +72,11 @@ export const ChapterHistoryCard = memo(
                                 <ChapterCardMetadata
                                     title={manga.title}
                                     secondaryText={chapter.scanlator}
-                                    ternaryText={`${chapter.name} — ${timeFormatter.format(epochToDate(Number(chapter.lastReadAt)).valueOf())}`}
+                                    ternaryText={`${chapter.name} — ${timeFormatter.format(epochToDate(Number(chapter.lastReadAt)).valueOf())}${
+                                        Chapters.isPartiallyRead(chapter)
+                                            ? ` — ${Chapters.getProgressString(chapter)}`
+                                            : ''
+                                    }`}
                                 />
                                 {isGroup && (
                                     <ChapterCardExpandButton

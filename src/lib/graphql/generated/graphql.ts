@@ -3137,16 +3137,8 @@ export type ServerSettingsFragment = {
     webUIUpdateCheckInterval: number;
     downloadAsCbz: boolean;
     downloadsPath: string;
-    autoDownloadNewChapters: boolean;
-    excludeEntryWithUnreadChapters: boolean;
-    autoDownloadNewChaptersLimit: number;
-    autoDownloadIgnoreReUploads: boolean;
     maxSourcesInParallel: number;
-    excludeUnreadChapters: boolean;
-    excludeNotStarted: boolean;
-    excludeCompleted: boolean;
     globalUpdateInterval: number;
-    updateMangas: boolean;
     authMode: Types.AuthMode;
     authPassword: string;
     authUsername: string;
@@ -3169,6 +3161,7 @@ export type ServerSettingsFragment = {
     autoBackupIncludeManga: boolean;
     autoBackupIncludeServerSettings: boolean;
     autoBackupIncludeTracking: boolean;
+    autoBackupIncludeUserSettings: boolean;
     localSourcePath: string;
     flareSolverrEnabled: boolean;
     flareSolverrUrl: string;
@@ -3176,19 +3169,6 @@ export type ServerSettingsFragment = {
     flareSolverrSessionName: string;
     flareSolverrSessionTtl: number;
     flareSolverrAsResponseFallback: boolean;
-    opdsUseBinaryFileSizes: boolean;
-    opdsItemsPerPage: number;
-    opdsEnablePageReadProgress: boolean;
-    opdsMarkAsReadOnDownload: boolean;
-    opdsShowOnlyUnreadChapters: boolean;
-    opdsShowOnlyDownloadedChapters: boolean;
-    opdsChapterSortOrder: Types.SortOrder;
-    opdsCbzMimetype: Types.CbzMediaType;
-    opdsSkipChapterMetadataFeed: boolean;
-    koreaderSyncChecksumMethod: Types.KoreaderSyncChecksumMethod;
-    koreaderSyncStrategyBackward: Types.KoreaderSyncConflictStrategy;
-    koreaderSyncStrategyForward: Types.KoreaderSyncConflictStrategy;
-    koreaderSyncPercentageTolerance: number;
     databaseType: Types.DatabaseType;
     databaseUrl: string;
     databaseUsername: string;
@@ -3197,25 +3177,7 @@ export type ServerSettingsFragment = {
     useHikariConnectionPool: boolean;
     hikariMaxPoolSize: number;
     kcefEnabled: boolean;
-    syncDataCategories: boolean;
-    syncDataChapters: boolean;
-    syncDataHistory: boolean;
-    syncDataManga: boolean;
-    syncDataTracking: boolean;
-    syncInterval: string;
-    syncYomiApiKey: string;
-    syncYomiEnabled: boolean;
-    syncYomiHost: string;
     downloadConversions: Array<{
-        __typename: 'SettingsDownloadConversionType';
-        mimeType: string;
-        target: string;
-        compressionLevel: number | null;
-        callTimeout: string | null;
-        connectTimeout: string | null;
-        headers: Array<{ __typename: 'SettingsDownloadConversionHeaderType'; name: string; value: string }> | null;
-    }>;
-    serveConversions: Array<{
         __typename: 'SettingsDownloadConversionType';
         mimeType: string;
         target: string;
@@ -3252,16 +3214,8 @@ export type ResetServerSettingsMutation = {
             webUIUpdateCheckInterval: number;
             downloadAsCbz: boolean;
             downloadsPath: string;
-            autoDownloadNewChapters: boolean;
-            excludeEntryWithUnreadChapters: boolean;
-            autoDownloadNewChaptersLimit: number;
-            autoDownloadIgnoreReUploads: boolean;
             maxSourcesInParallel: number;
-            excludeUnreadChapters: boolean;
-            excludeNotStarted: boolean;
-            excludeCompleted: boolean;
             globalUpdateInterval: number;
-            updateMangas: boolean;
             authMode: Types.AuthMode;
             authPassword: string;
             authUsername: string;
@@ -3284,6 +3238,7 @@ export type ResetServerSettingsMutation = {
             autoBackupIncludeManga: boolean;
             autoBackupIncludeServerSettings: boolean;
             autoBackupIncludeTracking: boolean;
+            autoBackupIncludeUserSettings: boolean;
             localSourcePath: string;
             flareSolverrEnabled: boolean;
             flareSolverrUrl: string;
@@ -3291,19 +3246,6 @@ export type ResetServerSettingsMutation = {
             flareSolverrSessionName: string;
             flareSolverrSessionTtl: number;
             flareSolverrAsResponseFallback: boolean;
-            opdsUseBinaryFileSizes: boolean;
-            opdsItemsPerPage: number;
-            opdsEnablePageReadProgress: boolean;
-            opdsMarkAsReadOnDownload: boolean;
-            opdsShowOnlyUnreadChapters: boolean;
-            opdsShowOnlyDownloadedChapters: boolean;
-            opdsChapterSortOrder: Types.SortOrder;
-            opdsCbzMimetype: Types.CbzMediaType;
-            opdsSkipChapterMetadataFeed: boolean;
-            koreaderSyncChecksumMethod: Types.KoreaderSyncChecksumMethod;
-            koreaderSyncStrategyBackward: Types.KoreaderSyncConflictStrategy;
-            koreaderSyncStrategyForward: Types.KoreaderSyncConflictStrategy;
-            koreaderSyncPercentageTolerance: number;
             databaseType: Types.DatabaseType;
             databaseUrl: string;
             databaseUsername: string;
@@ -3312,29 +3254,7 @@ export type ResetServerSettingsMutation = {
             useHikariConnectionPool: boolean;
             hikariMaxPoolSize: number;
             kcefEnabled: boolean;
-            syncDataCategories: boolean;
-            syncDataChapters: boolean;
-            syncDataHistory: boolean;
-            syncDataManga: boolean;
-            syncDataTracking: boolean;
-            syncInterval: string;
-            syncYomiApiKey: string;
-            syncYomiEnabled: boolean;
-            syncYomiHost: string;
             downloadConversions: Array<{
-                __typename: 'SettingsDownloadConversionType';
-                mimeType: string;
-                target: string;
-                compressionLevel: number | null;
-                callTimeout: string | null;
-                connectTimeout: string | null;
-                headers: Array<{
-                    __typename: 'SettingsDownloadConversionHeaderType';
-                    name: string;
-                    value: string;
-                }> | null;
-            }>;
-            serveConversions: Array<{
                 __typename: 'SettingsDownloadConversionType';
                 mimeType: string;
                 target: string;
@@ -3377,16 +3297,8 @@ export type UpdateServerSettingsMutation = {
             webUIUpdateCheckInterval: number;
             downloadAsCbz: boolean;
             downloadsPath: string;
-            autoDownloadNewChapters: boolean;
-            excludeEntryWithUnreadChapters: boolean;
-            autoDownloadNewChaptersLimit: number;
-            autoDownloadIgnoreReUploads: boolean;
             maxSourcesInParallel: number;
-            excludeUnreadChapters: boolean;
-            excludeNotStarted: boolean;
-            excludeCompleted: boolean;
             globalUpdateInterval: number;
-            updateMangas: boolean;
             authMode: Types.AuthMode;
             authPassword: string;
             authUsername: string;
@@ -3409,6 +3321,7 @@ export type UpdateServerSettingsMutation = {
             autoBackupIncludeManga: boolean;
             autoBackupIncludeServerSettings: boolean;
             autoBackupIncludeTracking: boolean;
+            autoBackupIncludeUserSettings: boolean;
             localSourcePath: string;
             flareSolverrEnabled: boolean;
             flareSolverrUrl: string;
@@ -3416,19 +3329,6 @@ export type UpdateServerSettingsMutation = {
             flareSolverrSessionName: string;
             flareSolverrSessionTtl: number;
             flareSolverrAsResponseFallback: boolean;
-            opdsUseBinaryFileSizes: boolean;
-            opdsItemsPerPage: number;
-            opdsEnablePageReadProgress: boolean;
-            opdsMarkAsReadOnDownload: boolean;
-            opdsShowOnlyUnreadChapters: boolean;
-            opdsShowOnlyDownloadedChapters: boolean;
-            opdsChapterSortOrder: Types.SortOrder;
-            opdsCbzMimetype: Types.CbzMediaType;
-            opdsSkipChapterMetadataFeed: boolean;
-            koreaderSyncChecksumMethod: Types.KoreaderSyncChecksumMethod;
-            koreaderSyncStrategyBackward: Types.KoreaderSyncConflictStrategy;
-            koreaderSyncStrategyForward: Types.KoreaderSyncConflictStrategy;
-            koreaderSyncPercentageTolerance: number;
             databaseType: Types.DatabaseType;
             databaseUrl: string;
             databaseUsername: string;
@@ -3437,29 +3337,7 @@ export type UpdateServerSettingsMutation = {
             useHikariConnectionPool: boolean;
             hikariMaxPoolSize: number;
             kcefEnabled: boolean;
-            syncDataCategories: boolean;
-            syncDataChapters: boolean;
-            syncDataHistory: boolean;
-            syncDataManga: boolean;
-            syncDataTracking: boolean;
-            syncInterval: string;
-            syncYomiApiKey: string;
-            syncYomiEnabled: boolean;
-            syncYomiHost: string;
             downloadConversions: Array<{
-                __typename: 'SettingsDownloadConversionType';
-                mimeType: string;
-                target: string;
-                compressionLevel: number | null;
-                callTimeout: string | null;
-                connectTimeout: string | null;
-                headers: Array<{
-                    __typename: 'SettingsDownloadConversionHeaderType';
-                    name: string;
-                    value: string;
-                }> | null;
-            }>;
-            serveConversions: Array<{
                 __typename: 'SettingsDownloadConversionType';
                 mimeType: string;
                 target: string;
@@ -3498,16 +3376,8 @@ export type GetServerSettingsQuery = {
         webUIUpdateCheckInterval: number;
         downloadAsCbz: boolean;
         downloadsPath: string;
-        autoDownloadNewChapters: boolean;
-        excludeEntryWithUnreadChapters: boolean;
-        autoDownloadNewChaptersLimit: number;
-        autoDownloadIgnoreReUploads: boolean;
         maxSourcesInParallel: number;
-        excludeUnreadChapters: boolean;
-        excludeNotStarted: boolean;
-        excludeCompleted: boolean;
         globalUpdateInterval: number;
-        updateMangas: boolean;
         authMode: Types.AuthMode;
         authPassword: string;
         authUsername: string;
@@ -3530,6 +3400,7 @@ export type GetServerSettingsQuery = {
         autoBackupIncludeManga: boolean;
         autoBackupIncludeServerSettings: boolean;
         autoBackupIncludeTracking: boolean;
+        autoBackupIncludeUserSettings: boolean;
         localSourcePath: string;
         flareSolverrEnabled: boolean;
         flareSolverrUrl: string;
@@ -3537,19 +3408,6 @@ export type GetServerSettingsQuery = {
         flareSolverrSessionName: string;
         flareSolverrSessionTtl: number;
         flareSolverrAsResponseFallback: boolean;
-        opdsUseBinaryFileSizes: boolean;
-        opdsItemsPerPage: number;
-        opdsEnablePageReadProgress: boolean;
-        opdsMarkAsReadOnDownload: boolean;
-        opdsShowOnlyUnreadChapters: boolean;
-        opdsShowOnlyDownloadedChapters: boolean;
-        opdsChapterSortOrder: Types.SortOrder;
-        opdsCbzMimetype: Types.CbzMediaType;
-        opdsSkipChapterMetadataFeed: boolean;
-        koreaderSyncChecksumMethod: Types.KoreaderSyncChecksumMethod;
-        koreaderSyncStrategyBackward: Types.KoreaderSyncConflictStrategy;
-        koreaderSyncStrategyForward: Types.KoreaderSyncConflictStrategy;
-        koreaderSyncPercentageTolerance: number;
         databaseType: Types.DatabaseType;
         databaseUrl: string;
         databaseUsername: string;
@@ -3558,25 +3416,7 @@ export type GetServerSettingsQuery = {
         useHikariConnectionPool: boolean;
         hikariMaxPoolSize: number;
         kcefEnabled: boolean;
-        syncDataCategories: boolean;
-        syncDataChapters: boolean;
-        syncDataHistory: boolean;
-        syncDataManga: boolean;
-        syncDataTracking: boolean;
-        syncInterval: string;
-        syncYomiApiKey: string;
-        syncYomiEnabled: boolean;
-        syncYomiHost: string;
         downloadConversions: Array<{
-            __typename: 'SettingsDownloadConversionType';
-            mimeType: string;
-            target: string;
-            compressionLevel: number | null;
-            callTimeout: string | null;
-            connectTimeout: string | null;
-            headers: Array<{ __typename: 'SettingsDownloadConversionHeaderType'; name: string; value: string }> | null;
-        }>;
-        serveConversions: Array<{
             __typename: 'SettingsDownloadConversionType';
             mimeType: string;
             target: string;
@@ -5171,6 +5011,49 @@ export type UpdaterSubscription = {
     };
 };
 
+export type UserSettingsFragment = {
+    __typename: 'UserSettingsType';
+    autoDownloadNewChapters: boolean;
+    excludeEntryWithUnreadChapters: boolean;
+    autoDownloadNewChaptersLimit: number;
+    autoDownloadIgnoreReUploads: boolean;
+    excludeUnreadChapters: boolean;
+    excludeNotStarted: boolean;
+    excludeCompleted: boolean;
+    updateMangas: boolean;
+    opdsUseBinaryFileSizes: boolean;
+    opdsItemsPerPage: number;
+    opdsEnablePageReadProgress: boolean;
+    opdsMarkAsReadOnDownload: boolean;
+    opdsShowOnlyUnreadChapters: boolean;
+    opdsShowOnlyDownloadedChapters: boolean;
+    opdsChapterSortOrder: Types.SortOrder;
+    opdsCbzMimetype: Types.CbzMediaType;
+    opdsSkipChapterMetadataFeed: boolean;
+    koreaderSyncChecksumMethod: Types.KoreaderSyncChecksumMethod;
+    koreaderSyncStrategyBackward: Types.KoreaderSyncConflictStrategy;
+    koreaderSyncStrategyForward: Types.KoreaderSyncConflictStrategy;
+    koreaderSyncPercentageTolerance: number;
+    syncDataCategories: boolean;
+    syncDataChapters: boolean;
+    syncDataHistory: boolean;
+    syncDataManga: boolean;
+    syncDataTracking: boolean;
+    syncInterval: string;
+    syncYomiApiKey: string;
+    syncYomiEnabled: boolean;
+    syncYomiHost: string;
+    serveConversions: Array<{
+        __typename: 'SettingsDownloadConversionType';
+        mimeType: string;
+        target: string;
+        compressionLevel: number | null;
+        callTimeout: string | null;
+        connectTimeout: string | null;
+        headers: Array<{ __typename: 'SettingsDownloadConversionHeaderType'; name: string; value: string }> | null;
+    }>;
+};
+
 export type UserLoginMutationVariables = Exact<{
     password: string;
     username: string;
@@ -5188,6 +5071,168 @@ export type RefreshAccessTokenMutationVariables = Exact<{
 export type RefreshAccessTokenMutation = {
     __typename: 'Mutation';
     refreshToken: { __typename: 'RefreshTokenPayload'; accessToken: string };
+};
+
+export type ResetUserSettingsMutationVariables = Exact<{
+    input: Types.ResetUserSettingsInput;
+}>;
+
+export type ResetUserSettingsMutation = {
+    __typename: 'Mutation';
+    resetUserSettings: {
+        __typename: 'ResetUserSettingsPayload';
+        userSettings: {
+            __typename: 'UserSettingsType';
+            autoDownloadNewChapters: boolean;
+            excludeEntryWithUnreadChapters: boolean;
+            autoDownloadNewChaptersLimit: number;
+            autoDownloadIgnoreReUploads: boolean;
+            excludeUnreadChapters: boolean;
+            excludeNotStarted: boolean;
+            excludeCompleted: boolean;
+            updateMangas: boolean;
+            opdsUseBinaryFileSizes: boolean;
+            opdsItemsPerPage: number;
+            opdsEnablePageReadProgress: boolean;
+            opdsMarkAsReadOnDownload: boolean;
+            opdsShowOnlyUnreadChapters: boolean;
+            opdsShowOnlyDownloadedChapters: boolean;
+            opdsChapterSortOrder: Types.SortOrder;
+            opdsCbzMimetype: Types.CbzMediaType;
+            opdsSkipChapterMetadataFeed: boolean;
+            koreaderSyncChecksumMethod: Types.KoreaderSyncChecksumMethod;
+            koreaderSyncStrategyBackward: Types.KoreaderSyncConflictStrategy;
+            koreaderSyncStrategyForward: Types.KoreaderSyncConflictStrategy;
+            koreaderSyncPercentageTolerance: number;
+            syncDataCategories: boolean;
+            syncDataChapters: boolean;
+            syncDataHistory: boolean;
+            syncDataManga: boolean;
+            syncDataTracking: boolean;
+            syncInterval: string;
+            syncYomiApiKey: string;
+            syncYomiEnabled: boolean;
+            syncYomiHost: string;
+            serveConversions: Array<{
+                __typename: 'SettingsDownloadConversionType';
+                mimeType: string;
+                target: string;
+                compressionLevel: number | null;
+                callTimeout: string | null;
+                connectTimeout: string | null;
+                headers: Array<{
+                    __typename: 'SettingsDownloadConversionHeaderType';
+                    name: string;
+                    value: string;
+                }> | null;
+            }>;
+        };
+    };
+};
+
+export type UpdateUserSettingsMutationVariables = Exact<{
+    input: Types.SetUserSettingsInput;
+}>;
+
+export type UpdateUserSettingsMutation = {
+    __typename: 'Mutation';
+    setUserSettings: {
+        __typename: 'SetUserSettingsPayload';
+        userSettings: {
+            __typename: 'UserSettingsType';
+            autoDownloadNewChapters: boolean;
+            excludeEntryWithUnreadChapters: boolean;
+            autoDownloadNewChaptersLimit: number;
+            autoDownloadIgnoreReUploads: boolean;
+            excludeUnreadChapters: boolean;
+            excludeNotStarted: boolean;
+            excludeCompleted: boolean;
+            updateMangas: boolean;
+            opdsUseBinaryFileSizes: boolean;
+            opdsItemsPerPage: number;
+            opdsEnablePageReadProgress: boolean;
+            opdsMarkAsReadOnDownload: boolean;
+            opdsShowOnlyUnreadChapters: boolean;
+            opdsShowOnlyDownloadedChapters: boolean;
+            opdsChapterSortOrder: Types.SortOrder;
+            opdsCbzMimetype: Types.CbzMediaType;
+            opdsSkipChapterMetadataFeed: boolean;
+            koreaderSyncChecksumMethod: Types.KoreaderSyncChecksumMethod;
+            koreaderSyncStrategyBackward: Types.KoreaderSyncConflictStrategy;
+            koreaderSyncStrategyForward: Types.KoreaderSyncConflictStrategy;
+            koreaderSyncPercentageTolerance: number;
+            syncDataCategories: boolean;
+            syncDataChapters: boolean;
+            syncDataHistory: boolean;
+            syncDataManga: boolean;
+            syncDataTracking: boolean;
+            syncInterval: string;
+            syncYomiApiKey: string;
+            syncYomiEnabled: boolean;
+            syncYomiHost: string;
+            serveConversions: Array<{
+                __typename: 'SettingsDownloadConversionType';
+                mimeType: string;
+                target: string;
+                compressionLevel: number | null;
+                callTimeout: string | null;
+                connectTimeout: string | null;
+                headers: Array<{
+                    __typename: 'SettingsDownloadConversionHeaderType';
+                    name: string;
+                    value: string;
+                }> | null;
+            }>;
+        };
+    };
+};
+
+export type GetUserSettingsQueryVariables = Exact<{ [key: string]: never }>;
+
+export type GetUserSettingsQuery = {
+    __typename: 'Query';
+    userSettings: {
+        __typename: 'UserSettingsType';
+        autoDownloadNewChapters: boolean;
+        excludeEntryWithUnreadChapters: boolean;
+        autoDownloadNewChaptersLimit: number;
+        autoDownloadIgnoreReUploads: boolean;
+        excludeUnreadChapters: boolean;
+        excludeNotStarted: boolean;
+        excludeCompleted: boolean;
+        updateMangas: boolean;
+        opdsUseBinaryFileSizes: boolean;
+        opdsItemsPerPage: number;
+        opdsEnablePageReadProgress: boolean;
+        opdsMarkAsReadOnDownload: boolean;
+        opdsShowOnlyUnreadChapters: boolean;
+        opdsShowOnlyDownloadedChapters: boolean;
+        opdsChapterSortOrder: Types.SortOrder;
+        opdsCbzMimetype: Types.CbzMediaType;
+        opdsSkipChapterMetadataFeed: boolean;
+        koreaderSyncChecksumMethod: Types.KoreaderSyncChecksumMethod;
+        koreaderSyncStrategyBackward: Types.KoreaderSyncConflictStrategy;
+        koreaderSyncStrategyForward: Types.KoreaderSyncConflictStrategy;
+        koreaderSyncPercentageTolerance: number;
+        syncDataCategories: boolean;
+        syncDataChapters: boolean;
+        syncDataHistory: boolean;
+        syncDataManga: boolean;
+        syncDataTracking: boolean;
+        syncInterval: string;
+        syncYomiApiKey: string;
+        syncYomiEnabled: boolean;
+        syncYomiHost: string;
+        serveConversions: Array<{
+            __typename: 'SettingsDownloadConversionType';
+            mimeType: string;
+            target: string;
+            compressionLevel: number | null;
+            callTimeout: string | null;
+            connectTimeout: string | null;
+            headers: Array<{ __typename: 'SettingsDownloadConversionHeaderType'; name: string; value: string }> | null;
+        }>;
+    };
 };
 
 export type WebviewClearCacheCookiesMutationVariables = Exact<{ [key: string]: never }>;

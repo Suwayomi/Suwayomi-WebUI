@@ -142,7 +142,7 @@ export const Thumbnail = ({
                     src={url}
                     alt="Manga Thumbnail"
                     onLoad={() => setIsImageReady(true)}
-                    imgStyle={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    imgSx={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
                 {isImageReady && (
                     <Stack
@@ -169,12 +169,12 @@ export const Thumbnail = ({
             <Modal {...bindPopover(popupState)} sx={{ outline: 0 }}>
                 <Stack
                     onClick={() => popupState.close()}
-                    sx={{ height: '100vh', p: 2, outline: 0, justifyContent: 'center', alignItems: 'center' }}
+                    sx={{ height: '100dvh', p: 2, outline: 0, justifyContent: 'center', alignItems: 'center' }}
                 >
                     <SpinnerImage
                         src={url}
                         alt="Manga Thumbnail"
-                        imgStyle={{ height: '100%', width: '100%', objectFit: 'contain' }}
+                        imgSx={{ height: '100%', width: '100%', objectFit: 'contain' }}
                     />
                 </Stack>
             </Modal>

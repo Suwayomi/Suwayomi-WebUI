@@ -35,7 +35,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import { useTheme } from '@mui/material/styles';
 import { applyStyles } from '@/base/utils/ApplyStyles.ts';
 import { MigrationEntryThumbnail } from '@/features/migration/components/migration-entry/MigrationEntryThumbnail.tsx';
-import { makeToast } from '@/base/utils/Toast.ts';
+import { Notifications } from '@/base/notification/Notifications.ts';
 
 const EntryStatus = ({
     sourceMangaId,
@@ -137,7 +137,7 @@ const EntryError = ({
                     startIcon={<ReplayIcon />}
                     onClick={() =>
                         MigrationManager.retryEntry(id).catch((e) =>
-                            makeToast(t`Could not retry "${title}"`, 'error', getErrorMessage(e)),
+                            Notifications.error(t`Could not retry "${title}"`, getErrorMessage(e)),
                         )
                     }
                 >
@@ -254,7 +254,7 @@ export const MigrationDestinationEntry = ({
                         p: 0,
                         backgroundColor: 'primary.dark',
                         '&:hover': {
-                            backgroundColor: theme.alpha(theme.palette.primary.dark, 0.8),
+                            backgroundColor: `rgba(${theme.vars.palette.primary.darkChannel} / 0.8)`,
                         },
                     }}
                 >

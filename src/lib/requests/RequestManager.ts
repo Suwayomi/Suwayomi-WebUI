@@ -106,6 +106,8 @@ import type {
     GetSyncStatusQueryVariables,
     GetUpdateStatusQuery,
     GetUpdateStatusQueryVariables,
+    GetUserSettingsQuery,
+    GetUserSettingsQueryVariables,
     GetWebuiUpdateStatusQuery,
     GetWebuiUpdateStatusQueryVariables,
     InstallExternalExtensionMutation,
@@ -194,6 +196,8 @@ import type {
     UpdateSourceMetadataMutationVariables,
     UpdateSourcePreferencesMutation,
     UpdateSourcePreferencesMutationVariables,
+    UpdateUserSettingsMutation,
+    UpdateUserSettingsMutationVariables,
     UpdateWebuiMutation,
     UpdateWebuiMutationVariables,
     UserLoginMutation,
@@ -344,7 +348,7 @@ import { CHAPTER_META_FIELDS } from '@/lib/graphql/chapter/ChapterFragments.ts';
 import type { MetadataMigrationSettings } from '@/features/migration/Migration.types.ts';
 import type { MangaIdInfo } from '@/features/manga/Manga.types.ts';
 import { updateMetadataList } from '@/features/metadata/services/MetadataApolloCacheHandler.ts';
-import { USER_LOGIN, REFRESH_ACCESS_TOKEN } from '@/lib/graphql/user/UserMutation.ts';
+import { USER_LOGIN, REFRESH_ACCESS_TOKEN, UPDATE_USER_SETTINGS } from '@/lib/graphql/user/UserMutation.ts';
 import { AuthManager } from '@/features/authentication/AuthManager.ts';
 import { useLocalStorage } from '@/base/hooks/useStorage.tsx';
 import { KO_SYNC_LOGIN, KO_SYNC_LOGOUT } from '@/lib/graphql/koreader/KoreaderSyncMutation.ts';
@@ -360,6 +364,8 @@ import { SYNC_SUBSCRIPTION } from '@/lib/graphql/sync/SyncSubscription.ts';
 import { START_SYNC } from '@/lib/graphql/sync/SyncMutation.ts';
 import { GET_SYNC_STATUS } from '@/lib/graphql/sync/SyncQuery.ts';
 import { WEBVIEW_CLEAR_CACHE_COOKIES } from '@/lib/graphql/web-view/WebViewMutation.ts';
+import type { Subscriber } from 'rxjs';
+import { GET_USER_SETTINGS } from '@/lib/graphql/user/UserQuery.ts';
 
 enum GQLMethod {
     QUERY = 'QUERY',
@@ -1041,7 +1047,7 @@ export class RequestManager {
 
                 img.onload = async () => {
                     try {
-                        await this.optionallyDecodeImage(url, shouldDecode);
+                        await this.optionallyDecodeImage(url, shouldDecode, disableCors);
                         imgRequest.resolve(url);
                     } catch (error) {
                         imgRequest.reject(error);
@@ -1307,15 +1313,61 @@ export class RequestManager {
                 return subscription;
             }
             case GQLMethod.SUBSCRIPTION: {
-                const subscription = this.graphQLClient.client.subscribe({
-                    query: operation,
-                    variables,
-                    ...(options as SubscriptionOptions<Data, Variables>),
-                } as ApolloClient.SubscribeOptions<Data, Variables>);
+                let apolloObservable: SubscriptionObservable<ApolloClient.SubscribeResult<Data>>;
+                let apolloSubscription: ReturnType<typeof apolloObservable.subscribe> | undefined;
+                let observer: Subscriber<ApolloLink.Result<Data>> | undefined;
 
-                this.graphQLClient.registerSubscription(subscription.restart);
+                let disposed = false;
 
-                return subscription;
+                const start = () => {
+                    apolloSubscription?.unsubscribe();
+                    apolloSubscription = undefined;
+
+                    apolloObservable = this.graphQLClient.client.subscribe({
+                        query: operation,
+                        variables,
+                        ...(options as SubscriptionOptions<Data, Variables>),
+                    } as ApolloClient.SubscribeOptions<Data, Variables>);
+
+                    apolloSubscription = apolloObservable.subscribe({
+                        next: (value) => observer?.next(value),
+                        error: (error) => observer?.error(error),
+                        complete: () => {
+                            // Keep the wrapper alive.
+                        },
+                    });
+                };
+
+                const restart = () => {
+                    if (disposed || !observer || observer.closed) {
+                        return;
+                    }
+
+                    start();
+                };
+
+                const observable = new Observable<ApolloLink.Result<Data>>((subscriptionObserver) => {
+                    observer = subscriptionObserver;
+                    disposed = false;
+
+                    start();
+
+                    const unregister = this.graphQLClient.registerSubscription(restart);
+
+                    return () => {
+                        disposed = true;
+
+                        apolloSubscription?.unsubscribe();
+                        apolloSubscription = undefined;
+                        observer = undefined;
+
+                        unregister();
+                    };
+                }) as SubscriptionObservable<ApolloClient.SubscribeResult<Data>>;
+
+                observable.restart = restart;
+
+                return observable;
             }
             default:
                 throw new Error(`unexpected GQLRequest type "${method}"`);
@@ -3853,6 +3905,41 @@ export class RequestManager {
                             __typename: 'SettingsType',
                             ...(mutateOptions?.variables?.input.settings ?? {}),
                         } as UpdateServerSettingsMutation['setSettings']['settings'],
+                    },
+                },
+                ...mutateOptions,
+            });
+
+        return [wrappedMutate, result];
+    }
+
+    public getUserSettings(
+        options?: QueryOptions<GetUserSettingsQueryVariables>,
+    ): AbortabaleApolloQueryResponse<GetUserSettingsQuery> {
+        return this.doRequest(GQLMethod.QUERY, GET_USER_SETTINGS, undefined, options);
+    }
+
+    public useGetUserSettings(
+        options?: QueryHookOptions<GetUserSettingsQuery, GetUserSettingsQueryVariables>,
+    ): AbortableApolloUseQueryResponse<GetUserSettingsQuery, GetUserSettingsQueryVariables> {
+        return this.doRequest(GQLMethod.USE_QUERY, GET_USER_SETTINGS, undefined, options);
+    }
+
+    public useUpdateUserSettings(
+        options?: MutationHookOptions<UpdateUserSettingsMutation, UpdateUserSettingsMutationVariables>,
+    ): AbortableApolloUseMutationResponse<UpdateUserSettingsMutation, UpdateUserSettingsMutationVariables> {
+        const [mutate, result] = this.doRequest(GQLMethod.USE_MUTATION, UPDATE_USER_SETTINGS, undefined, options);
+
+        const wrappedMutate = async (mutateOptions: Parameters<typeof mutate>[0]) =>
+            mutate({
+                optimisticResponse: {
+                    __typename: 'Mutation',
+                    setUserSettings: {
+                        __typename: 'SetUserSettingsPayload',
+                        userSettings: {
+                            __typename: 'UserSettingsType',
+                            ...(mutateOptions?.variables?.input.userSettings ?? {}),
+                        } as UpdateUserSettingsMutation['setUserSettings']['userSettings'],
                     },
                 },
                 ...mutateOptions,

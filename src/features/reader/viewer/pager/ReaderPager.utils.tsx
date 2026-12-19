@@ -7,7 +7,7 @@
  */
 
 import type { Direction, Theme } from '@mui/material/styles';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, CSSProperties, ReactNode } from 'react';
 import type { IReaderSettings, ReaderPageSpreadState, ReaderStatePages } from '@/features/reader/Reader.types.ts';
 import {
     PageInViewportType,
@@ -16,7 +16,7 @@ import {
     ReadingDirection,
     ReadingMode,
 } from '@/features/reader/Reader.types.ts';
-import { applyStyles } from '@/base/utils/ApplyStyles.ts';
+import { applyCSS, applyStyles } from '@/base/utils/ApplyStyles.ts';
 import {
     getSetReaderWidth,
     isContinuousReadingMode,
@@ -69,29 +69,29 @@ export const getImagePlaceholderStyling = (
     heightOffset: (number | string)[],
     isDoublePage?: boolean,
     isTabletWidth?: boolean,
-): CSSObject => {
+): CSSProperties => {
     const OVER_9000 = 9000;
 
     const getMaxWidth = (width: string) => `calc(${width} - ${joinOffsetsForCssCalc(widthOffset)})`;
     const getDesktopWidth = (width: number, readerWidthValue?: number) =>
-        getMaxWidth(`${coerceIn(readerWidthValue ?? width, Math.min(width, readerWidthValue ?? OVER_9000), width)}vw`);
+        getMaxWidth(`${coerceIn(readerWidthValue ?? width, Math.min(width, readerWidthValue ?? OVER_9000), width)}dvw`);
 
     const setReaderWidth = getSetReaderWidth(readerWidth, pageScaleMode);
-    const fullWidth = getMaxWidth(`${Math.min(100, setReaderWidth ?? OVER_9000)}vw`);
-    const fullHeight = `calc(100vh - ${joinOffsetsForCssCalc(heightOffset)})`;
+    const fullWidth = getMaxWidth(`${Math.min(100, setReaderWidth ?? OVER_9000)}dvw`);
+    const fullHeight = `calc(100dvh - ${joinOffsetsForCssCalc(heightOffset)})`;
 
     const DEFAULT_SINGLE_PAGE_WIDTH = isTabletWidth ? fullWidth : getDesktopWidth(40, setReaderWidth);
-    const DEFAULT_SINGLE_PAGE_HEIGHT = isTabletWidth ? fullHeight : '85vh';
+    const DEFAULT_SINGLE_PAGE_HEIGHT = isTabletWidth ? fullHeight : '85dvh';
 
     const READING_MODE_TO_PLACEHOLDER_SIZE: Record<ReadingMode, { minWidth: string; minHeight: string }> = {
         [ReadingMode.SINGLE_PAGE]: { minWidth: DEFAULT_SINGLE_PAGE_WIDTH, minHeight: DEFAULT_SINGLE_PAGE_HEIGHT },
         [ReadingMode.DOUBLE_PAGE]: {
-            minWidth: isTabletWidth ? '50vw' : getDesktopWidth(35, setReaderWidth ? setReaderWidth / 2 : undefined),
+            minWidth: isTabletWidth ? '50dvw' : getDesktopWidth(35, setReaderWidth ? setReaderWidth / 2 : undefined),
             minHeight: DEFAULT_SINGLE_PAGE_HEIGHT,
         },
         [ReadingMode.CONTINUOUS_VERTICAL]: {
             minWidth: DEFAULT_SINGLE_PAGE_WIDTH,
-            minHeight: '100vh',
+            minHeight: '100dvh',
         },
         [ReadingMode.CONTINUOUS_HORIZONTAL]: {
             minWidth: DEFAULT_SINGLE_PAGE_WIDTH,
@@ -99,7 +99,7 @@ export const getImagePlaceholderStyling = (
         },
         [ReadingMode.WEBTOON]: {
             minWidth: DEFAULT_SINGLE_PAGE_WIDTH,
-            minHeight: '100vh',
+            minHeight: '100dvh',
         },
     };
     const defaultStyling = {
@@ -107,41 +107,41 @@ export const getImagePlaceholderStyling = (
         // the SpinnerImage placeholder has a default height of 100%, this causes the placeholder to take always take up 100% of the viewport
         height: 'unset',
     };
-    const minWidthForStretch = isDoublePage ? `calc(${getMaxWidth(`${setReaderWidth ?? 100}vw`)} / 2)` : fullWidth;
+    const minWidthForStretch = isDoublePage ? `calc(${getMaxWidth(`${setReaderWidth ?? 100}dvw`)} / 2)` : fullWidth;
 
     switch (pageScaleMode) {
         case ReaderPageScaleMode.WIDTH:
             return {
                 ...defaultStyling,
-                ...applyStyles(shouldStretchPage, {
+                ...applyCSS(shouldStretchPage, {
                     minWidth: minWidthForStretch,
                 }),
             };
         case ReaderPageScaleMode.HEIGHT:
             return {
                 ...defaultStyling,
-                ...applyStyles(shouldStretchPage, {
+                ...applyCSS(shouldStretchPage, {
                     minHeight: fullHeight,
-                    ...applyStyles(isContinuousVerticalReadingMode(readingMode), {
-                        minHeight: '100vh',
+                    ...applyCSS(isContinuousVerticalReadingMode(readingMode), {
+                        minHeight: '100dvh',
                     }),
                 }),
             };
         case ReaderPageScaleMode.SCREEN:
             return {
                 ...defaultStyling,
-                ...applyStyles(shouldStretchPage, {
+                ...applyCSS(shouldStretchPage, {
                     minWidth: minWidthForStretch,
                     minHeight: fullHeight,
-                    ...applyStyles(isContinuousVerticalReadingMode(readingMode), {
-                        minHeight: '100vh',
+                    ...applyCSS(isContinuousVerticalReadingMode(readingMode), {
+                        minHeight: '100dvh',
                     }),
                 }),
             };
         case ReaderPageScaleMode.ORIGINAL:
             return {
                 ...defaultStyling,
-                ...applyStyles(isContinuousVerticalReadingMode(readingMode), {
+                ...applyCSS(isContinuousVerticalReadingMode(readingMode), {
                     height: 'auto',
                 }),
             };
@@ -157,18 +157,18 @@ const getReaderDimensionStyling = (
     pageScaleMode: IReaderSettings['pageScaleMode'],
     widthOffset: (number | string)[],
     heightOffset: (number | string)[],
-): CSSObject => {
-    const fullWidth = `calc((100vw - ${joinOffsetsForCssCalc(widthOffset)}) * ${widthPercentage})`;
-    const fullHeight = `calc(100vh - ${joinOffsetsForCssCalc(heightOffset)})`;
+): CSSProperties => {
+    const fullWidth = `calc((100dvw - ${joinOffsetsForCssCalc(widthOffset)}) * ${widthPercentage})`;
+    const fullHeight = `calc(100dvh - ${joinOffsetsForCssCalc(heightOffset)})`;
 
     switch (pageScaleMode) {
         case ReaderPageScaleMode.WIDTH:
             return {
                 minWidth: 0,
-                ...applyStyles(isContinuousReadingMode(readingMode), {
+                ...applyCSS(isContinuousReadingMode(readingMode), {
                     minWidth: 'unset',
                 }),
-                ...applyStyles(shouldStretchPage, {
+                ...applyCSS(shouldStretchPage, {
                     minWidth: fullWidth,
                 }),
                 maxWidth: fullWidth,
@@ -176,10 +176,10 @@ const getReaderDimensionStyling = (
         case ReaderPageScaleMode.HEIGHT:
             return {
                 minHeight: 0,
-                ...applyStyles(isContinuousReadingMode(readingMode), {
+                ...applyCSS(isContinuousReadingMode(readingMode), {
                     minHeight: 'unset',
                 }),
-                ...applyStyles(shouldStretchPage, {
+                ...applyCSS(shouldStretchPage, {
                     minHeight: fullHeight,
                 }),
                 maxHeight: fullHeight,
@@ -188,18 +188,18 @@ const getReaderDimensionStyling = (
             return {
                 minWidth: 0,
                 minHeight: 0,
-                ...applyStyles(isContinuousReadingMode(readingMode), {
+                ...applyCSS(isContinuousReadingMode(readingMode), {
                     minWidth: 'unset',
                     minHeight: 'unset',
                 }),
-                ...applyStyles(shouldStretchPage, {
+                ...applyCSS(shouldStretchPage, {
                     minWidth: fullWidth,
                     minHeight: fullHeight,
-                    ...applyStyles(readingMode === ReadingMode.CONTINUOUS_HORIZONTAL, {
+                    ...applyCSS(readingMode === ReadingMode.CONTINUOUS_HORIZONTAL, {
                         minWidth: 'unset',
                         minHeight: fullHeight,
                     }),
-                    ...applyStyles(isContinuousVerticalReadingMode(readingMode), {
+                    ...applyCSS(isContinuousVerticalReadingMode(readingMode), {
                         minWidth: fullWidth,
                         minHeight: 'unset',
                     }),
@@ -222,7 +222,7 @@ export const getReaderImageStyling = (
     readerWidth: IReaderSettings['readerWidth'],
     widthOffset: (number | string)[],
     heightOffset: (number | string)[],
-): CSSObject => {
+): CSSProperties => {
     const widthPercentage = getPageWidthPercentage(pageScaleMode, isDoublePage, readerWidth, true);
     return getReaderDimensionStyling(
         widthPercentage,

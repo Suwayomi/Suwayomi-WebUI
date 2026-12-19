@@ -13,7 +13,7 @@ import { useMetadataServerSettings } from '@/features/settings/services/ServerSe
 import Stack from '@mui/material/Stack';
 import { Metadata } from '@/base/components/texts/Metadata.tsx';
 import { STABLE_EMPTY_ARRAY, STABLE_EMPTY_OBJECT } from '@/base/Base.constants.ts';
-import type { ServerSettings } from '@/features/settings/Settings.types.ts';
+import type { ServerSettings, UserSettings } from '@/features/settings/Settings.types.ts';
 import { epochToDate } from '@/base/utils/DateHelper.ts';
 import dayjs from 'dayjs';
 import { getReaderSettings, useDefaultReaderSettings } from '@/features/reader/settings/ReaderSettingsMetadata.ts';
@@ -54,7 +54,7 @@ import { GET_TRACKERS_SETTINGS } from '@/lib/graphql/tracker/TrackerQuery.ts';
 import { Trackers } from '@/features/tracker/services/Trackers.ts';
 import pickBy from 'lodash/fp/pickBy';
 
-const PRIVACY_UNSAFE_SERVER_SETTINGS: (keyof ServerSettings)[] = [
+const PRIVACY_UNSAFE_SERVER_SETTINGS: (keyof ServerSettings | keyof UserSettings)[] = [
     'socksProxyUsername',
     'socksProxyPassword',
     'authUsername',

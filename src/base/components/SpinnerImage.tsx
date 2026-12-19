@@ -6,7 +6,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
 
-import type { Ref } from 'react';
+import type { CSSProperties, Ref } from 'react';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { STABLE_EMPTY_OBJECT } from '@/base/Base.constants.ts';
 import CircularProgress from '@mui/material/CircularProgress';
@@ -22,7 +22,7 @@ import { usePrevious } from '@mantine/hooks';
 import type { ImageRequest } from '@/lib/requests/RequestManager.ts';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import type { Priority } from '@/lib/Queue.ts';
-import { applyStyles } from '@/base/utils/ApplyStyles.ts';
+import { applyCSS, applyStyles } from '@/base/utils/ApplyStyles.ts';
 import { useIntersectionObserver } from '@/base/hooks/useIntersectionObserver.tsx';
 import { noOp } from '@/lib/HelperFunctions.ts';
 import { MUIUtil } from '@/lib/mui/MUI.util.ts';
@@ -33,9 +33,12 @@ export interface SpinnerImageProps {
     src: string;
     alt: string;
 
-    spinnerStyle?: SxProps<Theme> & { small?: boolean };
-    imgStyle?: SxProps<Theme>;
-    hideImgStyle?: Omit<SxProps<Theme>, 'accentColor'>;
+    spinnerSx?: SxProps<Theme> & { small?: boolean };
+    spinnerStyle?: CSSProperties;
+    imgSx?: SxProps<Theme>;
+    imgStyle?: CSSProperties;
+    hideImgSx?: Omit<SxProps<Theme>, 'accentColor'>;
+    hideImgStyle?: CSSProperties;
 
     onLoad?: () => void;
     onError?: () => void;
@@ -63,8 +66,11 @@ export const SpinnerImage = ({ ref, ...props }: SpinnerImageProps) => {
         alt,
         onLoad,
         onError,
-        spinnerStyle: { small, ...spinnerStyle } = STABLE_EMPTY_OBJECT,
+        spinnerSx: { small, ...spinnerSx } = STABLE_EMPTY_OBJECT,
+        spinnerStyle,
+        imgSx,
         imgStyle,
+        hideImgSx,
         hideImgStyle,
         priority,
         retryKeyPrefix,
@@ -85,6 +91,8 @@ export const SpinnerImage = ({ ref, ...props }: SpinnerImageProps) => {
     const previousSrc = usePrevious(src);
     const previousImgLoadRetryKey = usePrevious(imgLoadRetryKey);
     const previousRetryKeyPrefix = usePrevious(retryKeyPrefix);
+
+    const shouldHideImage = !imageSourceUrl || isLoading || hasError;
 
     const updateImageState = (loading: boolean, error: boolean = false, aborted: boolean = false) => {
         setIsLoading(loading);
@@ -180,10 +188,11 @@ export const SpinnerImage = ({ ref, ...props }: SpinnerImageProps) => {
                             height: '100%',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            background: (theme) => theme.palette.background.default,
+                            background: (theme) => theme.vars.palette.background.default,
                         },
-                        spinnerStyle,
+                        spinnerSx,
                     )}
+                    style={spinnerStyle}
                 >
                     <ImageIcon fontSize="large" />
                 </Stack>
@@ -192,14 +201,18 @@ export const SpinnerImage = ({ ref, ...props }: SpinnerImageProps) => {
                     component="img"
                     key={`${src}_${imgLoadRetryKey}_${retryKeyPrefix}`}
                     sx={[
-                        ...(Array.isArray(imgStyle) ? (imgStyle ?? []) : [imgStyle]),
-                        applyStyles(!imageSourceUrl || isLoading || hasError, {
-                            ...hideImgStyle,
-                            ...applyStyles(!hideImgStyle, {
+                        ...(Array.isArray(imgSx) ? (imgSx ?? []) : [imgSx]),
+                        applyStyles(shouldHideImage, {
+                            ...hideImgSx,
+                            ...applyStyles(!hideImgSx, {
                                 display: 'none',
                             }),
                         }),
                     ]}
+                    style={{
+                        ...imgStyle,
+                        ...applyCSS(shouldHideImage, hideImgStyle ?? {}),
+                    }}
                     ref={ref}
                     crossOrigin={disableCors ? undefined : 'anonymous'}
                     src={imageSourceUrl}
@@ -216,8 +229,9 @@ export const SpinnerImage = ({ ref, ...props }: SpinnerImageProps) => {
                             justifyContent: 'center',
                             alignItems: 'center',
                         },
-                        spinnerStyle,
+                        spinnerSx,
                     )}
+                    style={spinnerStyle}
                 >
                     <Stack
                         sx={{

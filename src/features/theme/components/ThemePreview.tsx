@@ -24,10 +24,10 @@ import { useAppThemeContext } from '@/features/theme/AppThemeContext.tsx';
 import type { AppTheme } from '@/features/theme/services/AppThemes.ts';
 import { createTheme } from '@/features/theme/services/ThemeCreator.ts';
 import { ThemeCreationDialog } from '@/features/theme/components/CreateThemeDialog.tsx';
-import { makeToast } from '@/base/utils/Toast.ts';
 import { TypographyMaxLines } from '@/base/components/texts/TypographyMaxLines.tsx';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import { ThemeFontLoader } from '@/features/theme/services/ThemeFontLoader.ts';
+import { Notifications } from '@/base/notification/Notifications.ts';
 
 const ThemePreviewBadge = styled(Box)(() => ({
     width: '15px',
@@ -44,7 +44,7 @@ export const ThemePreview = ({ appTheme, onDelete }: { appTheme: AppTheme; onDel
     const isSelected = appTheme.id === activeAppTheme;
 
     const muiTheme = useMemo(
-        () => createTheme(themeMode, appTheme, shouldUsePureBlackMode),
+        () => createTheme(themeMode, appTheme, shouldUsePureBlackMode, undefined, undefined, true),
         [appTheme, themeMode, shouldUsePureBlackMode],
     );
 
@@ -74,12 +74,16 @@ export const ThemePreview = ({ appTheme, onDelete }: { appTheme: AppTheme; onDel
                             bottom: 0,
                             left: 0,
                             border: '4px solid',
-                            borderColor: isSelected ? muiTheme.palette.primary.light : muiTheme.palette.grey['100'],
+                            borderColor: isSelected
+                                ? muiTheme.vars.palette.primary.light
+                                : muiTheme.vars.palette.grey['100'],
                             zIndex: 1,
                             pointerEvents: 'none',
                             borderRadius: 1,
                             ...theme.applyStyles('dark', {
-                                borderColor: isSelected ? muiTheme.palette.primary.light : muiTheme.palette.grey['900'],
+                                borderColor: isSelected
+                                    ? muiTheme.vars.palette.primary.light
+                                    : muiTheme.vars.palette.grey['900'],
                             }),
                         }}
                     />
@@ -95,10 +99,10 @@ export const ThemePreview = ({ appTheme, onDelete }: { appTheme: AppTheme; onDel
                                 return;
                             }
 
-                            makeToast(t`Loading theme fonts…`, 'info');
+                            Notifications.info(t`Loading theme fonts…`);
                             ThemeFontLoader.load(appTheme.muiTheme)
                                 .then(() => setAppTheme(appTheme.id))
-                                .catch((e) => makeToast(t`Could not load theme fonts`, 'error', getErrorMessage(e)));
+                                .catch((e) => Notifications.error(t`Could not load theme fonts`, getErrorMessage(e)));
                         }}
                     >
                         <Stack sx={{ height: '100%', m: 0 }}>

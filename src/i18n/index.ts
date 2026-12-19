@@ -29,6 +29,7 @@ export const i18nResources = [
     'he',
     'hu',
     'id',
+    'it',
     'ko',
     'pt',
     'ru',

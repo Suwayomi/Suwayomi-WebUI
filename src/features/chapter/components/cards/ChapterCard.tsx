@@ -46,7 +46,6 @@ import type { ChapterType } from '@/lib/graphql/generated/graphql-base.types.ts'
 import { usePress } from '@/base/hooks/usePress.ts';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { ReaderService } from '@/features/reader/services/ReaderService.ts';
-import { coerceIn } from '@/lib/HelperFunctions.ts';
 
 type TChapter = ChapterIdInfo &
     ChapterMangaInfo &
@@ -96,10 +95,7 @@ export const ChapterCard = memo((props: IProps) => {
     } = props;
     const isSelecting = selected !== null;
 
-    const { isDownloaded, pageCount } = chapter;
-    const isReadInProgress = !chapter.isRead && chapter.lastPageRead > 0;
-    const page = coerceIn(chapter.lastPageRead, 0, pageCount > 0 ? pageCount - 1 : undefined) + 1;
-    const readProgress = pageCount > 0 ? t`Page: ${page}/${pageCount}` : t`Page: ${page}`;
+    const { isDownloaded } = chapter;
 
     const handleClick = (event: MouseEvent | TouchEvent) => {
         if (!isSelecting) {
@@ -141,10 +137,9 @@ export const ChapterCard = memo((props: IProps) => {
                             component={Link}
                             to={AppRoutes.reader.path(chapter.mangaId, chapter.sourceOrder)}
                             state={Chapters.getReaderOpenChapterLocationState(chapter, true)}
-                            sx={MediaQuery.preventMobileContextMenuSx()}
-                            style={{
-                                color: theme.palette.text[chapter.isRead ? 'disabled' : 'primary'],
-                            }}
+                            sx={MUIUtil.mergeSx(MediaQuery.preventMobileContextMenuSx(), {
+                                color: theme.vars.palette.text[chapter.isRead ? 'disabled' : 'primary'],
+                            })}
                             replace={mode === 'reader'}
                             {...longPressBind(popupState.open)}
                         >
@@ -153,7 +148,9 @@ export const ChapterCard = memo((props: IProps) => {
                                     title={showChapterNumber ? `${t`Chapter`} ${chapter.chapterNumber}` : chapter.name}
                                     secondaryText={chapter.scanlator}
                                     ternaryText={`${getDateString(Number(chapter.uploadDate ?? 0), true)}${
-                                        isReadInProgress ? ` — ${readProgress}` : ''
+                                        Chapters.isPartiallyRead(chapter)
+                                            ? ` — ${Chapters.getProgressString(chapter)}`
+                                            : ''
                                     }${isDownloaded ? ` — ${t`Downloaded`}` : ''}`}
                                     infoIcons={
                                         chapter.isBookmarked && (
@@ -166,17 +163,17 @@ export const ChapterCard = memo((props: IProps) => {
                                         title: {
                                             variant: 'subtitle1',
                                             sx: applyStyles(mode === 'reader' && isActiveChapter, {
-                                                color: theme.palette.primary.contrastText,
+                                                color: theme.vars.palette.primary.contrastText,
                                             }),
                                         },
                                         secondaryText: {
                                             sx: applyStyles(mode === 'reader' && isActiveChapter, {
-                                                color: theme.palette.primary.contrastText,
+                                                color: theme.vars.palette.primary.contrastText,
                                             }),
                                         },
                                         ternaryText: {
                                             sx: applyStyles(mode === 'reader' && isActiveChapter, {
-                                                color: theme.palette.primary.contrastText,
+                                                color: theme.vars.palette.primary.contrastText,
                                             }),
                                         },
                                     }}
@@ -186,7 +183,7 @@ export const ChapterCard = memo((props: IProps) => {
                                     chapterId={chapter.id}
                                     color={
                                         mode === 'reader' && isActiveChapter
-                                            ? theme.palette.primary.contrastText
+                                            ? theme.vars.palette.primary.contrastText
                                             : undefined
                                     }
                                 />

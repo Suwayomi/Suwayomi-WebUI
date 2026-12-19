@@ -15,12 +15,13 @@ import {
     getImagePlaceholderStyling,
     getReaderImageStyling,
 } from '@/features/reader/viewer/pager/ReaderPager.utils.tsx';
-import { applyStyles } from '@/base/utils/ApplyStyles.ts';
+import { applyCSS, applyStyles } from '@/base/utils/ApplyStyles.ts';
 import { MediaQuery } from '@/base/utils/MediaQuery.tsx';
 import type { NavbarContextType } from '@/features/navigation-bar/NavigationBar.types.ts';
-import { useReaderScrollbarStore } from '@/features/reader/stores/ReaderStore.ts';
+import { useReaderScrollbarStore, useReaderSettingsStore } from '@/features/reader/stores/ReaderStore.ts';
 import { ScrollDirection } from '@/base/Base.types.ts';
 import { getSafeAreaInsets } from '@/features/reader/settings/ReaderSettings.utils.tsx';
+import { useReaderAutoCrop } from '@/features/reader/services/ReaderAutoCropService.ts';
 
 const getCustomFilterString = (customFilter: ReaderCustomFilter): string =>
     Object.keys(customFilter)
@@ -72,7 +73,10 @@ const BaseReaderPage = ({
     readerNavBarWidth,
     isLoaded,
     ...props
-}: Omit<SpinnerImageProps, 'spinnerStyle' | 'imgStyle' | 'onLoad' | 'onError'> &
+}: Omit<
+    SpinnerImageProps,
+    'spinnerSx' | 'spinnerStyle' | 'imgSx' | 'hideImgSx' | 'hideImgStyle' | 'imgStyle' | 'onLoad' | 'onError'
+> &
     Pick<
         IReaderSettings,
         'readingMode' | 'customFilter' | 'pageScaleMode' | 'shouldStretchPage' | 'readerWidth' | 'safeAreaInset'
@@ -91,6 +95,8 @@ const BaseReaderPage = ({
         isLoaded?: boolean;
     }) => {
     const { src } = props;
+    const shouldCropBorders = useReaderSettingsStore((state) => state.shouldCropBorders.value);
+    const autoCroppedSrc = useReaderAutoCrop(src, Boolean(shouldCropBorders && (shouldLoad || isLoaded)));
 
     const isTabletWidth = MediaQuery.useIsTabletWidth();
     const scrollbar = useReaderScrollbarStore((state) => state);
@@ -109,27 +115,41 @@ const BaseReaderPage = ({
     return (
         <SpinnerImage
             {...props}
+            src={autoCroppedSrc ?? src}
             onLoad={handleLoad}
             onError={handleError}
             shouldLoad={shouldLoad}
             shouldDecode
             ref={updateRef}
-            spinnerStyle={{
+            spinnerSx={{
                 backgroundColor: 'background.paper',
-                ...getImagePlaceholderStyling(
-                    readingMode,
-                    shouldStretchPage,
-                    pageScaleMode,
-                    readerWidth,
-                    [readerNavBarWidth, scrollbar.ySize, ...getSafeAreaInsets(safeAreaInset, ScrollDirection.X)],
-                    [scrollbar.xSize, ...getSafeAreaInsets(safeAreaInset, ScrollDirection.Y)],
-                    doublePage,
-                    isTabletWidth,
-                ),
                 ...applyStyles(!display, {
                     display: 'none',
                 }),
                 ...getImageMarginStyling(doublePage, position),
+            }}
+            spinnerStyle={getImagePlaceholderStyling(
+                readingMode,
+                shouldStretchPage,
+                pageScaleMode,
+                readerWidth,
+                [readerNavBarWidth, scrollbar.ySize, ...getSafeAreaInsets(safeAreaInset, ScrollDirection.X)],
+                [scrollbar.xSize, ...getSafeAreaInsets(safeAreaInset, ScrollDirection.Y)],
+                doublePage,
+                isTabletWidth,
+            )}
+            imgSx={{
+                objectFit: 'contain',
+                objectPosition: position,
+                userSelect: 'none',
+                ...getImageMarginStyling(doublePage, position),
+                display: 'block',
+                ...applyStyles(!display, {
+                    display: 'none',
+                }),
+                ...applyStyles(!isLoaded, {
+                    margin: 'unset',
+                }),
             }}
             imgStyle={{
                 ...getReaderImageStyling(
@@ -142,20 +162,7 @@ const BaseReaderPage = ({
                     [scrollbar.xSize, ...getSafeAreaInsets(safeAreaInset, ScrollDirection.Y)],
                 ),
                 filter: getCustomFilterString(customFilter),
-                objectFit: 'contain',
-                objectPosition: position,
-                userSelect: 'none',
-                ...getImageMarginStyling(doublePage, position),
-                ...applyStyles(marginTop !== undefined, {
-                    mt: `${marginTop}px`,
-                }),
-                display: 'block',
-                ...applyStyles(!display, {
-                    display: 'none',
-                }),
-                ...applyStyles(!isLoaded, {
-                    margin: 'unset',
-                }),
+                ...applyCSS(marginTop !== undefined, { marginTop: `${marginTop}px` }),
             }}
             hideImgStyle={{
                 visibility: 'hidden',

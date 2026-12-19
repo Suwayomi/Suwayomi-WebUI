@@ -17,11 +17,6 @@ import { ListSubheader } from '@/base/components/lists/ListSubheader.tsx';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { plural, t as translate } from '@lingui/core/macro';
 import { GlobalUpdateSettings } from '@/features/settings/components/globalUpdate/GlobalUpdateSettings.tsx';
-import { makeToast } from '@/base/utils/Toast.ts';
-import {
-    createUpdateMetadataServerSettings,
-    useMetadataServerSettings,
-} from '@/features/settings/services/ServerSettingsMetadata.ts';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { Mangas } from '@/features/manga/services/Mangas.ts';
 import { EmptyViewAbsoluteCentered } from '@/base/components/feedback/EmptyViewAbsoluteCentered.tsx';
@@ -40,8 +35,13 @@ import type { MetadataLibrarySettings } from '@/features/library/Library.types.t
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import { useAppTitle } from '@/features/navigation-bar/hooks/useAppTitle.ts';
-import { Notifications } from '@/features/notifications/services/Notifications.ts';
-import { LibraryUpdateNotifier } from '@/features/notifications/services/LibraryUpdateNotifier.ts';
+import { DeviceNotifications } from '@/lib/DeviceNotifications.ts';
+import { LibraryUpdateNotifier } from '@/features/updates/LibraryUpdateNotifier.ts';
+import {
+    createUpdateMetadataServerSettings,
+    useMetadataServerSettings,
+} from '@/features/settings/services/ServerSettingsMetadata.ts';
+import { Notifications } from '@/base/notification/Notifications.ts';
 
 const removeNonLibraryMangasFromCategories = async (): Promise<void> => {
     try {
@@ -64,9 +64,9 @@ const removeNonLibraryMangasFromCategories = async (): Promise<void> => {
                 clearCategories: true,
             }).response;
         }
-        makeToast(translate`Removed non library manga from categories`, 'success');
+        Notifications.success(translate`Removed non library manga from categories`);
     } catch (e) {
-        makeToast(translate`Could not remove non library manga from categories`, 'error', getErrorMessage(e));
+        Notifications.error(translate`Could not remove non library manga from categories`, getErrorMessage(e));
     }
 };
 
@@ -77,14 +77,14 @@ const setNotifyNewChapters = async (enable: boolean) => {
     }
 
     // without the permission, updates still get shown while Suwayomi is in use
-    await Notifications.requestPermission();
+    await DeviceNotifications.requestPermission();
     await LibraryUpdateNotifier.enable();
 };
 
 export function LibrarySettings() {
     const { t } = useLingui();
 
-    const [notificationPermission, setNotificationPermission] = useState(Notifications.getPermission());
+    const [notificationPermission, setNotificationPermission] = useState(DeviceNotifications.getPermission());
 
     useAppTitle(t`Library`);
 
@@ -92,6 +92,7 @@ export function LibrarySettings() {
         GET_CATEGORIES_SETTINGS,
     );
     const serverSettings = requestManager.useGetServerSettings();
+    const userSettings = requestManager.useGetUserSettings();
     const {
         settings,
         loading: areMetadataServerSettingsLoading,
@@ -99,18 +100,19 @@ export function LibrarySettings() {
     } = useMetadataServerSettings();
 
     const setSettingValue = createUpdateMetadataServerSettings<keyof MetadataLibrarySettings>((e) =>
-        makeToast(t`Could not save the default search settings to the server`, 'error', getErrorMessage(e)),
+        Notifications.error(t`Could not save the default search settings to the server`, getErrorMessage(e)),
     );
 
     // -1 for the DEFAULT category
     const categoryCount = (categories.data?.categories.nodes.length ?? 1) - 1;
 
-    const loading = serverSettings.loading || areMetadataServerSettingsLoading || categories.loading;
+    const loading =
+        serverSettings.loading || areMetadataServerSettingsLoading || categories.loading || userSettings.loading;
     if (loading) {
         return <LoadingPlaceholder />;
     }
 
-    const error = serverSettings.error ?? metadataServerSettingsError ?? categories.error;
+    const error = serverSettings.error ?? metadataServerSettingsError ?? categories.error ?? userSettings.error;
     if (error) {
         return (
             <EmptyViewAbsoluteCentered
@@ -131,6 +133,12 @@ export function LibrarySettings() {
 
                     if (categories.error) {
                         categories.refetch().catch(defaultPromiseErrorHandler('LibrarySettings::refetchCategories'));
+                    }
+
+                    if (userSettings.error) {
+                        userSettings
+                            .refetch()
+                            .catch(defaultPromiseErrorHandler('LibrarySettings::refetchUserSettings'));
                     }
                 }}
             />
@@ -222,8 +230,8 @@ export function LibrarySettings() {
                                         <Link
                                             component="button"
                                             onClick={() =>
-                                                Notifications.requestPermission().then(() =>
-                                                    setNotificationPermission(Notifications.getPermission()),
+                                                DeviceNotifications.requestPermission().then(() =>
+                                                    setNotificationPermission(DeviceNotifications.getPermission()),
                                                 )
                                             }
                                         >
@@ -241,9 +249,9 @@ export function LibrarySettings() {
                         checked={settings.notifyNewChapters}
                         onChange={(e) =>
                             setNotifyNewChapters(e.target.checked)
-                                .then(() => setNotificationPermission(Notifications.getPermission()))
+                                .then(() => setNotificationPermission(DeviceNotifications.getPermission()))
                                 .catch((saveError) =>
-                                    makeToast(t`Failed to save changes`, 'error', getErrorMessage(saveError)),
+                                    Notifications.error(t`Failed to save changes`, getErrorMessage(saveError)),
                                 )
                         }
                     />
@@ -251,6 +259,7 @@ export function LibrarySettings() {
             </List>
             <GlobalUpdateSettings
                 serverSettings={serverSettings.data!.settings}
+                userSettings={userSettings.data!.userSettings}
                 categories={categories.data!.categories.nodes}
             />
             <List

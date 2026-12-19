@@ -37,11 +37,11 @@ import { Sources } from '@/features/source/services/Sources';
 import { batchUpdateSourceMetadata } from '@/features/source/services/SourceMetadata.ts';
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { ListCardAvatar } from '@/base/components/lists/cards/ListCardAvatar.tsx';
-import { makeToast } from '@/base/utils/Toast.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import { VirtuosoUtil } from '@/lib/virtuoso/Virtuoso.util.tsx';
 import { AwaitableComponent, type AwaitableComponentProps } from 'awaitable-component';
 import { getISOLanguage } from '@/lib/ISOLanguageUtil.ts';
+import { Notifications } from '@/base/notification/Notifications.ts';
 
 const SourceLanguageSelectDialog = ({
     isVisible,
@@ -66,8 +66,9 @@ const SourceLanguageSelectDialog = ({
 }) => {
     const { t } = useLingui();
 
-    const [tmpSourceIdToEnabledState, setTmpSourceIdToEnabledState] = useState<Record<SourceIdInfo['id'], boolean>>({});
+    const [scrollElement, setScrollElement] = useState<HTMLElement | undefined>(undefined);
 
+    const [tmpSourceIdToEnabledState, setTmpSourceIdToEnabledState] = useState<Record<SourceIdInfo['id'], boolean>>({});
     const [tmpSelectedLanguages, setTmpSelectedLanguages] = useState(toUniqueLanguageCodes(selectedLanguages));
 
     const sourcesByLanguage = useMemo(() => Sources.groupByLanguage(sources), [sources]);
@@ -147,16 +148,13 @@ const SourceLanguageSelectDialog = ({
     return (
         <Dialog fullWidth maxWidth="xs" open={isVisible} onClose={onDismiss} onTransitionExited={onExitComplete}>
             <DialogTitle>{t`Enabled languages and sources`}</DialogTitle>
-            <DialogContent dividers sx={{ padding: 0 }}>
+            <DialogContent ref={setScrollElement} dividers sx={{ padding: 0 }}>
                 {!languages.length && <Box sx={{ p: 1 }}>{t`No sources installed`}</Box>}
                 <GroupedVirtuoso
-                    style={{
-                        height: languagesSortedBySelectState.length * 54,
-                        minHeight: '25vh',
-                        maxHeight: '50vh',
-                    }}
-                    groupCounts={groupCounts}
+                    customScrollParent={scrollElement}
+                    useWindowScroll
                     increaseViewportBy={400}
+                    groupCounts={groupCounts}
                     computeItemKey={computeItemKey}
                     groupContent={(index) => {
                         const language = languagesSortedBySelectState[index];
@@ -264,7 +262,7 @@ export const SourceLanguageSelect = ({
                         await Promise.all([
                             setSelectedLanguages(updatedSelectedLanguages),
                             batchUpdateSourceMetadata(sourceEnabledStateMetaUpdatePayload),
-                        ]).catch((e) => makeToast(t`Failed to save changes`, 'error', getErrorMessage(e)));
+                        ]).catch((e) => Notifications.error(t`Failed to save changes`, getErrorMessage(e)));
                     } catch (e) {
                         // Ignore
                     }
