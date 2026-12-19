@@ -962,7 +962,8 @@ msgstr "Client"
 msgid "Client data"
 msgstr "Client data"
 
-#: src/base/components/feedback/SnackbarWithDescription.tsx
+#: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
+#: src/base/components/texts/TextPreview.tsx
 #: src/features/app-updates/components/VersionUpdateInfoDialog.tsx
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
 msgid "Close"
@@ -1586,6 +1587,11 @@ msgstr "Download ahead ({count})"
 msgid "Download badges"
 msgstr "Download badges"
 
+#: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
+#: src/features/downloads/components/DownloadQueueChapterCard.tsx
+msgid "Download failure — {mangaTitle}: {chapterTitle}"
+msgstr "Download failure — {mangaTitle}: {chapterTitle}"
+
 #: src/features/downloads/screens/DownloadSettings.tsx
 msgid "Download location"
 msgstr "Download location"
@@ -1727,10 +1733,14 @@ msgstr "Entry \"{id}\" not found"
 
 #: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
 #: src/base/components/feedback/SnackbarWithDescription.tsx
-#: src/features/downloads/components/DownloadQueueChapterCard.tsx
 #: src/features/settings/Settings.constants.ts
 msgid "Error"
 msgstr "Error"
+
+#: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
+#: src/features/downloads/components/DownloadQueueChapterCard.tsx
+msgid "Error: {errorMessage}"
+msgstr "Error: {errorMessage}"
 
 #: src/features/settings/Settings.constants.ts
 msgid "Every 12 hours"
@@ -3570,7 +3580,7 @@ msgid "Show less"
 msgstr "Show less"
 
 #: src/base/components/feedback/EmptyView.tsx
-#: src/base/components/feedback/SnackbarWithDescription.tsx
+#: src/base/components/texts/TextPreview.tsx
 #: src/features/global-search/screens/SearchAll.tsx
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
 #: src/features/tracker/components/cards/TrackerMangaCard.tsx
@@ -4151,6 +4161,8 @@ msgstr "Uninstall"
 msgid "Uninstalling"
 msgstr "Uninstalling"
 
+#: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
+#: src/features/downloads/components/DownloadQueueChapterCard.tsx
 #: src/features/manga/components/details/MangaDetails.tsx
 #: src/features/manga/Manga.constants.ts
 #: src/features/migration/components/migration-entry/MigrationEntryMetadataText.tsx

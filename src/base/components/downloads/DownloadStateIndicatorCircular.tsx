@@ -20,7 +20,10 @@ import ClearIcon from '@mui/icons-material/Clear';
 import IconButton from '@mui/material/IconButton';
 import { CustomTooltip } from '@/base/components/CustomTooltip.tsx';
 import { MUIUtil } from '@/lib/mui/MUI.util.ts';
-import { makeToast } from '@/base/utils/Toast.ts';
+import { Confirmation } from '@/base/AppAwaitableComponent.ts';
+import { getErrorMessage } from '@/lib/HelperFunctions.ts';
+import Button from '@mui/material/Button';
+import DownloadIcon from '@mui/icons-material/Download';
 
 const DOWNLOAD_STATE_TO_TRANSLATION_MAP: { [state in DownloadState]: MessageDescriptor } = {
     DOWNLOADING: msg`Downloading`,
@@ -46,11 +49,17 @@ export const DownloadStateIndicatorCircular = ({
         return null;
     }
 
+    const mangaTitle = download.manga.title;
+    const chapterTitle = download.chapter.name;
+
     const isDownloading = download.state === DownloadState.Downloading;
     const isPartiallyDownloaded = download.progress !== 0;
 
     const progress = `${Math.round(download.progress * 100)}%`;
     const stateText = t(DOWNLOAD_STATE_TO_TRANSLATION_MAP[download.state]);
+
+    const hasError = download.state === DownloadState.Error;
+    const errorMessage = getErrorMessage(download.errorMessage ?? t`Unknown`);
 
     return (
         <Box
@@ -75,60 +84,65 @@ export const DownloadStateIndicatorCircular = ({
                     justifyContent: 'center',
                 }}
             >
-                <Typography
-                    variant="caption"
-                    component="div"
-                    sx={{
-                        color: download.state === DownloadState.Error ? 'error.main' : color,
-                        position: 'absolute',
-                        opacity: Number(!hovered),
-                        ...(download.state === DownloadState.Error
-                            ? {
-                                  cursor: 'pointer',
-                                  textDecoration: 'underline',
-                                  textUnderlineOffset: '2px',
-                              }
-                            : {}),
-                    }}
-                    onClick={
-                        download.state === DownloadState.Error
-                            ? (e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  makeToast(
-                                      t`Download error`,
-                                      'error',
-                                      download.errorMessage ?? t`No error details available`,
-                                  );
-                              }
-                            : undefined
-                    }
-                >
-                    <>
-                        {isDownloading && progress}
-                        {!isDownloading && (
-                            <>
-                                {stateText}
-                                {isPartiallyDownloaded ? ` (${progress})` : ''}
-                            </>
-                        )}
-                    </>
-                </Typography>
-                <CustomTooltip title={t`Cancel`}>
-                    <IconButton
-                        sx={{ opacity: Number(hovered) }}
-                        color="inherit"
+                {hasError ? (
+                    <Button
+                        variant="text"
+                        color="error"
+                        size="small"
                         {...MUIUtil.preventRippleProp()}
                         onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
 
-                            Chapters.cancelDownload([chapterId]);
+                            void Confirmation.show({
+                                title: t`Download failure — ${mangaTitle}: ${chapterTitle}`,
+                                message: t`Error: ${errorMessage}`,
+                                actions: {
+                                    cancel: { show: false },
+                                    confirm: {
+                                        title: t`Close`,
+                                    },
+                                },
+                            });
                         }}
+                        startIcon={<DownloadIcon />}
                     >
-                        <ClearIcon />
-                    </IconButton>
-                </CustomTooltip>
+                        {t`Error`}
+                    </Button>
+                ) : (
+                    <>
+                        <Typography
+                            variant="caption"
+                            component="div"
+                            sx={{ color, position: 'absolute', opacity: Number(!hovered) }}
+                        >
+                            <>
+                                {isDownloading && progress}
+                                {!isDownloading && (
+                                    <>
+                                        {stateText}
+                                        {isPartiallyDownloaded ? ` (${progress})` : ''}
+                                    </>
+                                )}
+                            </>
+                        </Typography>
+                        <CustomTooltip title={t`Cancel`}>
+                            <IconButton
+                                sx={{ opacity: Number(hovered) }}
+                                color="inherit"
+                                {...MUIUtil.preventRippleProp()}
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+
+                                    Chapters.cancelDownload([chapterId]);
+                                }}
+                            >
+                                <ClearIcon />
+                            </IconButton>
+                        </CustomTooltip>
+                    </>
+                )}
             </Box>
         </Box>
     );

@@ -26,9 +26,8 @@ import MenuItem from '@mui/material/MenuItem';
 import Menu from '@mui/material/Menu';
 import { DownloadStateIndicatorLinear } from '@/base/components/downloads/DownloadStateIndicatorLinear.tsx';
 import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
 import { DownloadState } from '@/lib/graphql/generated/graphql-base.types.ts';
-import { makeToast } from '@/base/utils/Toast.ts';
+import { ErrorPreview } from '@/base/components/feedback/ErrorPreview.tsx';
 
 interface ActionProps {
     reorderDownloads: (download: ChapterDownloadStatus, mode: 'top' | 'bottom', series?: boolean) => void;
@@ -57,6 +56,47 @@ const ActionMenu = ({
             <MenuItem onClick={() => cancelDownloads(download)}>{t`Cancel`}</MenuItem>
             <MenuItem onClick={() => cancelDownloads(download, true)}>{t`Cancel all for this series`}</MenuItem>
         </Menu>
+    );
+};
+
+const DownloadStateIndicator = ({ item }: { item: ChapterDownloadStatus }) => {
+    const { t } = useLingui();
+
+    const hasError = item.state === DownloadState.Error;
+
+    const mangaTitle = item.manga.title;
+    const chapterTitle = item.chapter.name;
+    const errorMessage = item.errorMessage ?? t`Unknown`;
+
+    const state = (() => {
+        if (hasError) {
+            return t`Error: ${errorMessage}`;
+        }
+
+        const isDownloading = item.state === DownloadState.Downloading || item.progress >= 0.1;
+        if (!isDownloading) {
+            return null;
+        }
+
+        return `${(item.chapter.pageCount * item.progress).toFixed()}/${item.chapter.pageCount}`;
+    })();
+
+    return (
+        <ErrorPreview
+            title={t`Download failure — ${mangaTitle}: ${chapterTitle}`}
+            error={state}
+            previewCharLength={100}
+            slots={{
+                stack: {
+                    sx: { flexDirection: 'row', flexGrow: 1, alignItems: 'center' },
+                },
+                typography: {
+                    sx: { flexGrow: 1, textAlign: 'end' },
+                    color: hasError ? 'error' : undefined,
+                    variant: 'caption',
+                },
+            }}
+        />
     );
 };
 
@@ -94,43 +134,7 @@ export const DownloadQueueChapterCard = memo(
                                     secondaryText={item.chapter.scanlator}
                                     ternaryText={item.chapter.name}
                                 />
-                                <Typography sx={{ pb: 1, flexGrow: 1, textAlign: 'end' }} variant="caption">
-                                    {(() => {
-                                        if (item.state === DownloadState.Error) {
-                                            return (
-                                                <Typography
-                                                    component="span"
-                                                    variant="caption"
-                                                    color="error"
-                                                    sx={{
-                                                        cursor: 'pointer',
-                                                        textDecoration: 'underline',
-                                                        textUnderlineOffset: '2px',
-                                                    }}
-                                                    onClick={(e) => {
-                                                        e.preventDefault();
-                                                        e.stopPropagation();
-                                                        makeToast(
-                                                            t`Download error`,
-                                                            'error',
-                                                            item.errorMessage ?? t`No error details available`,
-                                                        );
-                                                    }}
-                                                >
-                                                    {t`Error`}
-                                                </Typography>
-                                            );
-                                        }
-
-                                        const isDownloading =
-                                            item.state === DownloadState.Downloading || item.progress >= 0.1;
-                                        if (!isDownloading) {
-                                            return null;
-                                        }
-
-                                        return `${(item.chapter.pageCount * item.progress).toFixed()}/${item.chapter.pageCount}`;
-                                    })()}
-                                </Typography>
+                                <DownloadStateIndicator item={item} />
                             </Stack>
                             <DownloadStateIndicatorLinear chapterId={item.chapter.id} />
                         </Stack>
