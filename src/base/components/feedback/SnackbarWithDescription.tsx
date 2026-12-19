@@ -13,16 +13,11 @@ import type { ForwardedRef } from 'react';
 import { Fragment, memo } from 'react';
 import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
-import Button from '@mui/material/Button';
 import { useTheme } from '@mui/material/styles';
 import { useLingui } from '@lingui/react/macro';
 import { msg } from '@lingui/core/macro';
-import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
 import { MediaQuery } from '@/base/utils/MediaQuery.tsx';
-import { extractGraphqlExceptionInfo } from '@/lib/HelperFunctions.ts';
-import { Confirmation } from '@/base/AppAwaitableComponent.ts';
-
-const MAX_DESCRIPTION_LENGTH = 200;
+import { ErrorPreview } from '@/base/components/feedback/ErrorPreview.tsx';
 
 const SNACKBAR_VARIANT_TO_TRANSLATION: Record<VariantType, MessageDescriptor> = {
     default: msg`Information`,
@@ -50,15 +45,7 @@ export const SnackbarWithDescription = memo(
         const severity = variant === 'default' ? 'info' : variant;
         const finalAction = typeof action === 'function' ? action(id) : action;
 
-        const { isGraphqlException, graphqlError, graphqlStackTrace } = extractGraphqlExceptionInfo(description);
-
-        const finalDescription = isGraphqlException ? graphqlError : description;
-        const isDescriptionTooLong = (finalDescription?.length ?? 0) > MAX_DESCRIPTION_LENGTH;
-        const actualDescription = isDescriptionTooLong
-            ? finalDescription?.slice(0, MAX_DESCRIPTION_LENGTH)
-            : finalDescription;
-
-        const TitleComponent = actualDescription?.length ? AlertTitle : Fragment;
+        const TitleComponent = description?.length ? AlertTitle : Fragment;
 
         return (
             <SnackbarContent ref={ref}>
@@ -82,33 +69,18 @@ export const SnackbarWithDescription = memo(
                     onClose={() => closeSnackbar(id)}
                 >
                     <TitleComponent>{message}</TitleComponent>
-                    {actualDescription}
-                    {(isDescriptionTooLong || (isGraphqlException && graphqlStackTrace)) && (
-                        <Button
-                            onClick={() => {
-                                Confirmation.show({
-                                    title:
-                                        typeof message === 'string'
-                                            ? message
-                                            : t(SNACKBAR_VARIANT_TO_TRANSLATION[variant]),
-                                    message: description ?? '',
-                                    actions: {
-                                        cancel: { show: false },
-                                        confirm: {
-                                            title: t`Close`,
-                                        },
-                                    },
-                                }).catch(
-                                    defaultPromiseErrorHandler(
-                                        `SnackbarWithDescription: ${id} - ${message} - ${description}`,
-                                    ),
-                                );
-                            }}
-                            size="small"
-                        >
-                            {t`Show more`}
-                        </Button>
-                    )}
+                    <ErrorPreview
+                        title={typeof message === 'string' ? message : t(SNACKBAR_VARIANT_TO_TRANSLATION[variant])}
+                        error={description}
+                        slots={{
+                            stack: {
+                                sx: { alignItems: 'start' },
+                            },
+                            typography: {
+                                variant: 'body2',
+                            },
+                        }}
+                    />
                 </Alert>
             </SnackbarContent>
         );
