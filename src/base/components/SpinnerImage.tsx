@@ -204,7 +204,7 @@ export const SpinnerImage = ({ ref, ...props }: SpinnerImageProps) => {
                         ...(Array.isArray(imgSx) ? (imgSx ?? []) : [imgSx]),
                         applyStyles(shouldHideImage, {
                             ...hideImgSx,
-                            ...applyStyles(!hideImgSx, {
+                            ...applyStyles(!hideImgSx && !hideImgStyle, {
                                 display: 'none',
                             }),
                         }),
