@@ -1384,6 +1384,7 @@ export type PartialUserSettingsTypeKeySpecifier = (
     | 'koreaderSyncPercentageTolerance'
     | 'koreaderSyncStrategyBackward'
     | 'koreaderSyncStrategyForward'
+    | 'markDuplicateReadChaptersAsRead'
     | 'opdsCbzMimetype'
     | 'opdsChapterSortOrder'
     | 'opdsEnablePageReadProgress'
@@ -1418,6 +1419,7 @@ export type PartialUserSettingsTypeFieldPolicy = {
     koreaderSyncPercentageTolerance?: FieldPolicy<any> | FieldReadFunction<any>;
     koreaderSyncStrategyBackward?: FieldPolicy<any> | FieldReadFunction<any>;
     koreaderSyncStrategyForward?: FieldPolicy<any> | FieldReadFunction<any>;
+    markDuplicateReadChaptersAsRead?: FieldPolicy<any> | FieldReadFunction<any>;
     opdsCbzMimetype?: FieldPolicy<any> | FieldReadFunction<any>;
     opdsChapterSortOrder?: FieldPolicy<any> | FieldReadFunction<any>;
     opdsEnablePageReadProgress?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -2670,6 +2672,7 @@ export type UserSettingsKeySpecifier = (
     | 'koreaderSyncPercentageTolerance'
     | 'koreaderSyncStrategyBackward'
     | 'koreaderSyncStrategyForward'
+    | 'markDuplicateReadChaptersAsRead'
     | 'opdsCbzMimetype'
     | 'opdsChapterSortOrder'
     | 'opdsEnablePageReadProgress'
@@ -2704,6 +2707,7 @@ export type UserSettingsFieldPolicy = {
     koreaderSyncPercentageTolerance?: FieldPolicy<any> | FieldReadFunction<any>;
     koreaderSyncStrategyBackward?: FieldPolicy<any> | FieldReadFunction<any>;
     koreaderSyncStrategyForward?: FieldPolicy<any> | FieldReadFunction<any>;
+    markDuplicateReadChaptersAsRead?: FieldPolicy<any> | FieldReadFunction<any>;
     opdsCbzMimetype?: FieldPolicy<any> | FieldReadFunction<any>;
     opdsChapterSortOrder?: FieldPolicy<any> | FieldReadFunction<any>;
     opdsEnablePageReadProgress?: FieldPolicy<any> | FieldReadFunction<any>;
@@ -2737,6 +2741,7 @@ export type UserSettingsTypeKeySpecifier = (
     | 'koreaderSyncPercentageTolerance'
     | 'koreaderSyncStrategyBackward'
     | 'koreaderSyncStrategyForward'
+    | 'markDuplicateReadChaptersAsRead'
     | 'opdsCbzMimetype'
     | 'opdsChapterSortOrder'
     | 'opdsEnablePageReadProgress'
@@ -2771,6 +2776,7 @@ export type UserSettingsTypeFieldPolicy = {
     koreaderSyncPercentageTolerance?: FieldPolicy<any> | FieldReadFunction<any>;
     koreaderSyncStrategyBackward?: FieldPolicy<any> | FieldReadFunction<any>;
     koreaderSyncStrategyForward?: FieldPolicy<any> | FieldReadFunction<any>;
+    markDuplicateReadChaptersAsRead?: FieldPolicy<any> | FieldReadFunction<any>;
     opdsCbzMimetype?: FieldPolicy<any> | FieldReadFunction<any>;
     opdsChapterSortOrder?: FieldPolicy<any> | FieldReadFunction<any>;
     opdsEnablePageReadProgress?: FieldPolicy<any> | FieldReadFunction<any>;
