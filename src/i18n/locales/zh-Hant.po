@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-01-12T20:43:50.973Z\n"
-"PO-Revision-Date: 2026-10-13 14:51+0000\n"
+"PO-Revision-Date: 2026-12-22 15:51+0000\n"
 "Last-Translator: js850604 <js850604@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://hosted.weblate.org/"
 "projects/suwayomi/suwayomi-webui/zh_Hant/>\n"
@@ -13,7 +13,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Message-Format: ICU\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: src/features/navigation-bar/NavigationBar.constants.ts
 msgid "{count} remaining"
@@ -4496,3 +4496,11 @@ msgstr ""
 #: src/features/category/components/CategorySelect.tsx
 msgid "Default (Suwayomi)"
 msgstr "預設 (Suwayomi)"
+
+#: src/features/updates/LibraryUpdateNotifier.ts
+msgid "{count, plural, one {# new chapter} other {# new chapters}}"
+msgstr "{count, plural, one {# 新章節} other {# 多個新章節}}"
+
+#: src/features/updates/LibraryUpdateNotifier.ts
+msgid "{count, plural, one {#+ new chapter} other {#+ new chapters}}"
+msgstr "{count, plural, one {#+ 新章節} other {#+ 多個新章節}}"

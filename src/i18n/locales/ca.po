@@ -8,7 +8,7 @@ msgstr ""
 "Language: ca\n"
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-14 13:42+0000\n"
+"PO-Revision-Date: 2026-12-24 03:51+0000\n"
 "Last-Translator: Kisnov <kisnov@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Catalan <https://hosted.weblate.org/projects/suwayomi/"
 "suwayomi-webui/ca/>\n"
@@ -4699,3 +4699,13 @@ msgstr "No s'ha pogut carregar la configuració de l'usuari"
 #: src/features/backup/Backup.constants.ts
 msgid "User settings"
 msgstr "Configuració de l'usuari"
+
+#: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
+#: src/features/downloads/components/DownloadQueueChapterCard.tsx
+msgid "Download failure — {mangaTitle}: {chapterTitle}"
+msgstr "Error de baixada — {mangaTitle}: {chapterTitle}"
+
+#: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
+#: src/features/downloads/components/DownloadQueueChapterCard.tsx
+msgid "Error: {errorMessage}"
+msgstr "Error: {errorMessage}"
