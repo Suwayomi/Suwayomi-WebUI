@@ -14,6 +14,7 @@ import type {
     ReaderPageSpreadState,
     ReaderResumeMode,
     ReaderStatePages,
+    RouteStateReader,
 } from '@/features/reader/Reader.types.ts';
 import { ReaderTransitionPageMode } from '@/features/reader/Reader.types.ts';
 import type { requestManager } from '@/lib/requests/RequestManager.ts';
@@ -21,10 +22,12 @@ import type { TChapterReader } from '@/features/chapter/Chapter.types.ts';
 import type { ReaderChaptersStoreSlice } from '@/features/reader/stores/ReaderChaptersStore.ts';
 import { getReaderStore } from '@/features/reader/stores/ReaderStore.ts';
 import { UrlUtil } from '@/lib/UrlUtil.ts';
+import { useNavigate } from 'react-router-dom';
 
 export const useReaderSetPagesState = (
     isCurrentChapter: boolean,
     pagesResponse: ReturnType<typeof requestManager.useGetChapterPagesFetch>[1],
+    { resumeMode: locationStateResumeMode, ...locationStateWithoutResumeMode }: RouteStateReader,
     resumeMode: ReaderResumeMode,
     lastPageRead: TChapterReader['lastPageRead'] | undefined,
     pages: ReaderStatePages['pages'],
@@ -45,6 +48,8 @@ export const useReaderSetPagesState = (
     setTransitionPageMode: ReaderStatePages['setTransitionPageMode'],
 ) => {
     const previousPageData = useRef<string[]>(undefined);
+
+    const navigate = useNavigate();
 
     useLayoutEffect(() => {
         const pagesPayload = pagesResponse.data?.fetchChapterPages;
@@ -87,5 +92,9 @@ export const useReaderSetPagesState = (
         }));
 
         setTransitionPageMode(ReaderTransitionPageMode.NONE);
+
+        if (isCurrentChapter && locationStateResumeMode === undefined) {
+            navigate({ pathname: '' }, { state: locationStateWithoutResumeMode });
+        }
     }, [pagesResponse.data?.fetchChapterPages?.pages, isCurrentChapter]);
 };

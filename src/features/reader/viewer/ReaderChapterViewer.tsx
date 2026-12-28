@@ -19,6 +19,7 @@ import type {
     ReaderPageSpreadState,
     ReaderResumeMode,
     ReaderStatePages,
+    RouteStateReader,
 } from '@/features/reader/Reader.types.ts';
 import { ReaderTransitionPageMode, ReadingDirection, ReadingMode } from '@/features/reader/Reader.types.ts';
 import { getDoublePageModePages } from '@/features/reader/viewer/pager/ReaderPager.utils.tsx';
@@ -45,6 +46,8 @@ import type { ChapterIdInfo } from '@/features/chapter/Chapter.types.ts';
 import { READER_DEFAULT_PAGES_STATE } from '@/features/reader/stores/ReaderPagesStore.ts';
 
 import { getReaderChaptersStore, getReaderPagesStore } from '@/features/reader/stores/ReaderStore.ts';
+import { STABLE_EMPTY_OBJECT } from '@/base/Base.constants.ts';
+import { useLocation } from 'react-router-dom';
 
 const BaseReaderChapterViewer = ({
     currentPageIndex,
@@ -112,6 +115,8 @@ const BaseReaderChapterViewer = ({
     }) => {
     const { t } = useLingui();
     const { direction: themeDirection } = useTheme();
+
+    const locationState = useLocation<RouteStateReader>().state ?? STABLE_EMPTY_OBJECT;
 
     const [fetchPages, pagesResponse] = requestManager.useGetChapterPagesFetch(chapterId ?? -1);
 
@@ -257,6 +262,7 @@ const BaseReaderChapterViewer = ({
     useReaderSetPagesState(
         isCurrentChapter,
         pagesResponse,
+        locationState,
         resumeMode,
         lastPageRead,
         actualPages,
