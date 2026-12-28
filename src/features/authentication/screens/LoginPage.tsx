@@ -19,7 +19,12 @@ import { PasswordTextField } from '@/base/components/inputs/PasswordTextField.ts
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import { AuthManager } from '@/features/authentication/AuthManager.ts';
-import { clearOidcError, getOidcEndpoint, hasOidcError } from '@/features/authentication/OidcLogin.ts';
+import {
+    autoStartOidcLogin,
+    clearOidcError,
+    getOidcEndpoint,
+    hasOidcError,
+} from '@/features/authentication/OidcLogin.ts';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { useNavBarContext } from '@/features/navigation-bar/NavbarContext.tsx';
 import { SearchParam } from '@/base/Base.types.ts';
@@ -41,28 +46,49 @@ export const LoginPage = ({ redirect = true }: { redirect?: boolean }) => {
     const [password, setPassword] = useState('');
     const [serverAddress] = requestManager.useBaseUrl();
     const endpoint = getOidcEndpoint();
-    const [enabledEndpoint, setEnabledEndpoint] = useState<string>();
+    const [oidcCapability, setOidcCapability] = useState<{
+        endpoint: string;
+        mode: 'disabled' | 'optional' | 'required';
+    }>();
+    const oidcMode = endpoint && oidcCapability?.endpoint === endpoint ? oidcCapability.mode : undefined;
+    const showPassword = !endpoint || oidcMode === 'disabled' || oidcMode === 'optional';
 
     useEffect(() => {
-        setEnabledEndpoint(undefined);
-        if (!endpoint) {
+        setOidcCapability(undefined);
+        if (!endpoint || isAuthenticated) {
             return;
         }
 
         const controller = new AbortController();
+        const timeout = window.setTimeout(() => {
+            controller.abort();
+            setOidcCapability({ endpoint, mode: 'disabled' });
+        }, 5000);
         fetch(endpoint, { signal: controller.signal, redirect: 'error', cache: 'no-store' })
             .then((response) => (response.ok ? response.json() : null))
+            .catch(() => null) // Older servers may return HTML instead of a capability response.
             .then((data) => {
-                if (!controller.signal.aborted && data?.enabled === true) {
-                    setEnabledEndpoint(endpoint);
+                if (!controller.signal.aborted) {
+                    let mode: NonNullable<typeof oidcCapability>['mode'] = 'disabled';
+                    if (data?.enabled === true) {
+                        mode = data.required === true ? 'required' : 'optional';
+                    }
+                    setOidcCapability({ endpoint, mode });
                 }
             })
-            .catch(() => {
-                // Older servers may return HTML instead of a capability response.
-            });
+            .finally(() => window.clearTimeout(timeout));
 
-        return () => controller.abort();
-    }, [endpoint, serverAddress]);
+        return () => {
+            window.clearTimeout(timeout);
+            controller.abort();
+        };
+    }, [endpoint, serverAddress, isAuthenticated]);
+
+    useEffect(() => {
+        if (!isAuthenticated && endpoint && oidcMode === 'required') {
+            autoStartOidcLogin(endpoint);
+        }
+    }, [endpoint, isAuthenticated, oidcMode]);
 
     const doLogin = async () => {
         try {
@@ -136,30 +162,38 @@ export const LoginPage = ({ redirect = true }: { redirect?: boolean }) => {
                 }}
             >
                 <Stack sx={{ maxWidth: 300, gap: 2 }}>
-                    <Stack>
-                        <TextField
-                            autoFocus
-                            margin="dense"
-                            id="username"
-                            name="username"
-                            label={t`Username`}
-                            type="text"
-                            fullWidth
-                            variant="standard"
-                            onChange={(e) => setUsername(e.target.value)}
-                        />
-                        <PasswordTextField
-                            margin="dense"
-                            fullWidth
-                            variant="standard"
-                            onChange={(e) => setPassword(e.target.value)}
-                        />
-                    </Stack>
-                    <Button disabled={isLoading || (!username && !password)} variant="contained" onClick={doLogin}>
-                        {t`Log in`}
-                    </Button>
+                    {showPassword && (
+                        <>
+                            <Stack>
+                                <TextField
+                                    autoFocus
+                                    margin="dense"
+                                    id="username"
+                                    name="username"
+                                    label={t`Username`}
+                                    type="text"
+                                    fullWidth
+                                    variant="standard"
+                                    onChange={(e) => setUsername(e.target.value)}
+                                />
+                                <PasswordTextField
+                                    margin="dense"
+                                    fullWidth
+                                    variant="standard"
+                                    onChange={(e) => setPassword(e.target.value)}
+                                />
+                            </Stack>
+                            <Button
+                                disabled={isLoading || (!username && !password)}
+                                variant="contained"
+                                onClick={doLogin}
+                            >
+                                {t`Log in`}
+                            </Button>
+                        </>
+                    )}
                     {hasOidcError() && <Alert severity="error">{t`Could not log in to Suwayomi`}</Alert>}
-                    {endpoint && endpoint === enabledEndpoint && (
+                    {endpoint && (oidcMode === 'optional' || oidcMode === 'required') && (
                         <Button
                             disabled={isLoading}
                             variant="outlined"

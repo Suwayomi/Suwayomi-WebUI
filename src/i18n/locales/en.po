@@ -2954,6 +2954,10 @@ msgstr "Only works if the current chapter plus the next chapter are already down
 msgid "OPDS"
 msgstr "OPDS"
 
+#: src/features/settings/Settings.constants.ts
+msgid "OpenID Connect only"
+msgstr "OpenID Connect only"
+
 #: src/features/reader/services/ReaderControls.ts
 msgid "Open"
 msgstr "Open"

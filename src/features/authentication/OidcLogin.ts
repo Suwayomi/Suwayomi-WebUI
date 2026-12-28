@@ -26,6 +26,7 @@ export function getOidcEndpoint(): string | undefined {
 }
 
 let oidcFailed = false;
+const AUTO_START_KEY = 'oidc-auto-started';
 
 export function hasOidcError(): boolean {
     return oidcFailed;
@@ -33,6 +34,25 @@ export function hasOidcError(): boolean {
 
 export function clearOidcError(): void {
     oidcFailed = false;
+    try {
+        AppStorage.session.setItem(AUTO_START_KEY, undefined);
+    } catch {
+        // A storage error must not undo a successful login.
+    }
+}
+
+export function autoStartOidcLogin(endpoint: string): void {
+    try {
+        // Remember the attempt across navigation, including a return via the browser's Back button.
+        if (hasOidcError() || AppStorage.session.getItem(AUTO_START_KEY) !== null) {
+            return;
+        }
+        AppStorage.session.setItem(AUTO_START_KEY, true);
+    } catch {
+        // Leave manual sign-in available if the automatic attempt cannot be recorded.
+        return;
+    }
+    window.location.assign(`${endpoint}/start`);
 }
 
 export async function finishOidcLogin(): Promise<void | false> {

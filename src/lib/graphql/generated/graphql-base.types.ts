@@ -47,6 +47,7 @@ export type AddExtensionStorePayload = {
 export enum AuthMode {
     BasicAuth = 'BASIC_AUTH',
     None = 'NONE',
+    OidcOnly = 'OIDC_ONLY',
     SimpleLogin = 'SIMPLE_LOGIN',
     UiLogin = 'UI_LOGIN',
 }

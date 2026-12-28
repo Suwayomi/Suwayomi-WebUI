@@ -104,8 +104,8 @@ export const SERVER_SETTINGS_METADATA_DEFAULT: MetadataServerSettings = {
     mangaGridItemWidth: MANGA_GRID_WIDTH.default,
 };
 
-const AUTH_MODES = [AuthMode.None].concat(Object.values(AuthMode).filter((mode) => mode !== AuthMode.None));
-const AUTH_MODES_TO_TRANSLATION: { [mode in AuthMode]: SelectSettingValueDisplayInfo } = {
+const AUTH_MODES = [AuthMode.None, AuthMode.BasicAuth, AuthMode.SimpleLogin, AuthMode.UiLogin] as const;
+const AUTH_MODES_TO_TRANSLATION: Record<(typeof AUTH_MODES)[number], SelectSettingValueDisplayInfo> = {
     [AuthMode.None]: {
         text: msg`None`,
         description: msg`Disable authentication`,
@@ -130,6 +130,9 @@ export const AUTH_MODES_SELECT_VALUES: SelectSettingValue<AuthMode>[] = AUTH_MOD
     mode,
     AUTH_MODES_TO_TRANSLATION[mode],
 ]);
+export const OIDC_ONLY_SELECT_VALUES: SelectSettingValue<AuthMode>[] = [
+    [AuthMode.OidcOnly, { text: msg`OpenID Connect only` }],
+];
 
 const WEB_UI_FLAVORS = Object.values(WebUiFlavor);
 const WEB_UI_FLAVOR_TO_TRANSLATION: { [flavor in WebUiFlavor]: SelectSettingValueDisplayInfo } = {
