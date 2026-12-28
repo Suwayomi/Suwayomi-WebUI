@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - (**Manga**) Show the `Default` category in the category selection dialog
 - (**Migration**) Use the bulk migration flow for single entry migrations
 - (**Settings**) Show settings as "two-pane layout" on large screens
+- (**Reader**) Resume chapters based on their last read page in case the chapter got opened directly via it's url and not from within the app
 
 ### Fixed
 
