@@ -10,6 +10,7 @@ import { CombinedGraphQLErrors } from '@apollo/client';
 import type { ReactNode } from 'react';
 import { Notifications } from '@/base/notification/Notifications.ts';
 import { t } from '@lingui/core/macro';
+import { REQUEST_TIMEOUT_ERROR } from '@/base/Base.constants.ts';
 
 export const jsonSaveParse = <T = any>(...args: Parameters<typeof JSON.parse>): T | null => {
     try {
@@ -17,6 +18,14 @@ export const jsonSaveParse = <T = any>(...args: Parameters<typeof JSON.parse>): 
     } catch (e) {
         return null;
     }
+};
+
+export const extractSignalAbortReason = (signal: AbortSignal | undefined): string | undefined => {
+    if (signal?.reason?.name === 'TimeoutError') {
+        return t(REQUEST_TIMEOUT_ERROR);
+    }
+
+    return signal?.reason;
 };
 
 export const getErrorMessage = (error: unknown): string => {

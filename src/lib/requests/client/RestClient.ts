@@ -10,6 +10,11 @@ import { BaseClient } from '@/lib/requests/client/BaseClient.ts';
 import { AuthManager } from '@/features/authentication/AuthManager.ts';
 import type { AbortableApolloMutationResponse } from '@/lib/requests/RequestManager.ts';
 import type { RefreshAccessTokenMutation } from '@/lib/graphql/generated/graphql.ts';
+import type { RequestAppContext } from '@/lib/requests/Client.types.ts';
+import merge from 'lodash/fp/merge';
+import { extractSignalAbortReason } from '@/lib/HelperFunctions.ts';
+
+type Config = RequestInit & RequestAppContext;
 
 export enum HttpMethod {
     GET = 'GET',
@@ -27,14 +32,17 @@ export interface IRestClient {
 }
 
 export class RestClient
-    extends BaseClient<typeof fetch, RequestInit, (url: string, data: any) => Promise<Response>>
+    extends BaseClient<typeof fetch, Config, (url: string, data: any) => Promise<Response>>
     implements IRestClient
 {
     protected client!: typeof fetch;
 
-    private config: RequestInit = {
+    private config = {
         credentials: 'same-origin',
-    };
+        suwayomi: {
+            timeout: BaseClient.TIMEOUT,
+        },
+    } satisfies Config;
 
     public readonly fetcher = async (
         url: string,
@@ -46,7 +54,7 @@ export class RestClient
         }: {
             data?: any;
             httpMethod?: HttpMethod;
-            config?: RequestInit;
+            config?: Config;
             checkResponseIsJson?: boolean;
         } = {},
     ): Promise<Response> =>
@@ -64,34 +72,44 @@ export class RestClient
 
             await this.awaitRateLimit(updatedUrl);
 
+            const timeoutSignal = AbortSignal.timeout(config?.suwayomi?.timeout ?? this.config.suwayomi?.timeout);
+            const signal = config?.signal ? AbortSignal.any([config.signal, timeoutSignal]) : timeoutSignal;
+
             let result: Response;
 
-            switch (httpMethod) {
-                case HttpMethod.GET:
-                    result = await this.client(updatedUrl, {
-                        ...this.config,
-                        ...config,
-                        method: httpMethod,
-                        headers: {
-                            ...(isAuthRequired && accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-                            ...this.config.headers,
-                            ...config?.headers,
-                        },
-                    });
-                    break;
-                case HttpMethod.POST:
-                case HttpMethod.PATCH:
-                case HttpMethod.DELETE:
-                    result = await this.client(updatedUrl, {
-                        ...(isAuthRequired && accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-                        ...this.config,
-                        ...config,
-                        method: httpMethod,
-                        body: JSON.stringify(data),
-                    });
-                    break;
-                default:
-                    throw new Error(`Unexpected HttpMethod "${httpMethod}"`);
+            const baseConfig = {
+                ...this.config,
+                ...config,
+                method: httpMethod,
+                headers: {
+                    ...(isAuthRequired && accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+                    ...config?.headers,
+                },
+                signal,
+            };
+
+            try {
+                switch (httpMethod) {
+                    case HttpMethod.GET:
+                        result = await this.client(updatedUrl, baseConfig);
+                        break;
+                    case HttpMethod.POST:
+                    case HttpMethod.PATCH:
+                    case HttpMethod.DELETE:
+                        result = await this.client(updatedUrl, {
+                            ...baseConfig,
+                            body: JSON.stringify(data),
+                        });
+                        break;
+                    default:
+                        throw new Error(`Unexpected HttpMethod "${httpMethod}"`);
+                }
+            } catch (e) {
+                if (signal.aborted) {
+                    throw Error(extractSignalAbortReason(signal));
+                }
+
+                throw e;
             }
 
             if (result.status === 401) {
@@ -127,8 +145,8 @@ export class RestClient
         this.client = fetch.bind(window);
     }
 
-    public updateConfig(config: RequestInit): void {
-        this.config = { ...this.config, ...config };
+    public updateConfig(config: Config): void {
+        this.config = merge(this.config, config);
     }
 
     public getClient(): typeof fetch {

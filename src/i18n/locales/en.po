@@ -3998,6 +3998,10 @@ msgstr "The previous chapter has a different scanlator than the current one.\n"
 "Previous: {nextScanlator}\n"
 "Current: {currentScanlator}"
 
+#: src/base/Base.constants.ts
+msgid "The server is taking too long to respond. Please try again."
+msgstr "The server is taking too long to respond. Please try again."
+
 #: src/features/theme/components/CreateThemeDialog.tsx
 msgid "The theme name must be unique and has a limit of 16 characters"
 msgstr "The theme name must be unique and has a limit of 16 characters"
