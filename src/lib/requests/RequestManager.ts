@@ -367,6 +367,7 @@ import { WEBVIEW_CLEAR_CACHE_COOKIES } from '@/lib/graphql/web-view/WebViewMutat
 import type { Subscriber } from 'rxjs';
 import { GET_USER_SETTINGS } from '@/lib/graphql/user/UserQuery.ts';
 import { t } from '@lingui/core/macro';
+import merge from 'lodash/fp/merge';
 
 enum GQLMethod {
     QUERY = 'QUERY',
@@ -488,6 +489,8 @@ export class RequestManager {
     public static readonly API_VERSION = '/api/v1/';
 
     private static readonly IMAGE_REQUEST_TIMEOUT = d(90).seconds.inWholeMilliseconds;
+
+    private static readonly FILE_REQUEST_TIMEOUT = d(10).minutes.inWholeMilliseconds;
 
     public readonly graphQLClient = new GraphQLClient(this.refreshAccessToken.bind(this));
 
@@ -3439,6 +3442,14 @@ export class RequestManager {
             input,
             {
                 ...options,
+                context: merge(
+                    {
+                        suwayomi: {
+                            timeout: RequestManager.FILE_REQUEST_TIMEOUT,
+                        },
+                    },
+                    options?.context,
+                ),
             },
         );
     }
@@ -3447,7 +3458,22 @@ export class RequestManager {
         file: File,
         options?: QueryOptions<ValidateBackupQueryVariables, ValidateBackupQuery>,
     ): AbortabaleApolloQueryResponse<ValidateBackupQuery> {
-        return this.doRequest(GQLMethod.QUERY, VALIDATE_BACKUP, { backup: file }, options);
+        return this.doRequest<ValidateBackupQuery, ValidateBackupQueryVariables>(
+            GQLMethod.QUERY,
+            VALIDATE_BACKUP,
+            { backup: file },
+            {
+                ...options,
+                context: merge(
+                    {
+                        suwayomi: {
+                            timeout: RequestManager.FILE_REQUEST_TIMEOUT,
+                        },
+                    },
+                    options?.context,
+                ),
+            },
+        );
     }
 
     public useGetBackupRestoreStatus(
