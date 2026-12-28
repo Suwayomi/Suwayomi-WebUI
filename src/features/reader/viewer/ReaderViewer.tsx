@@ -114,7 +114,7 @@ const BaseReaderViewer = ({
         shouldShowTransitionPage: state.shouldShowTransitionPage,
     }));
     const safeAreaInset = useReaderSettingsStore('safeAreaInset');
-    const { resumeMode = ReaderResumeMode.START } = useLocation<RouteStateReader>().state ?? STABLE_EMPTY_OBJECT;
+    const { resumeMode = ReaderResumeMode.LAST_READ } = useLocation<RouteStateReader>().state ?? STABLE_EMPTY_OBJECT;
 
     const scrollElementRef = useRef<HTMLDivElement | null>(null);
     const mergedRef = useMergedRef(ref, scrollElementRef);
