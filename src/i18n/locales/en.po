@@ -2497,6 +2497,10 @@ msgstr "Log in"
 msgid "Log in to {0}"
 msgstr "Log in to {0}"
 
+#: src/features/authentication/screens/LoginPage.tsx
+msgid "Log in with OpenID Connect"
+msgstr "Log in with OpenID Connect"
+
 #: src/base/components/modals/LoginDialog.tsx
 msgid "Log out"
 msgstr "Log out"
@@ -2949,6 +2953,10 @@ msgstr "Only works if the current chapter plus the next chapter are already down
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "OPDS"
 msgstr "OPDS"
+
+#: src/features/settings/Settings.constants.ts
+msgid "OpenID Connect only"
+msgstr "OpenID Connect only"
 
 #: src/features/reader/services/ReaderControls.ts
 msgid "Open"

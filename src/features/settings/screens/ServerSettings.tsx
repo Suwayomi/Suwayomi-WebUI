@@ -42,6 +42,7 @@ import {
     AUTH_MODES_SELECT_VALUES,
     JWT_ACCESS_TOKEN_EXPIRY,
     JWT_REFRESH_TOKEN_EXPIRY,
+    OIDC_ONLY_SELECT_VALUES,
     SYNC_INTERVAL_CUSTOM_VALUE,
     SYNC_INTERVAL_SELECT_VALUES,
     SYNC_INTERVAL_SELECT_VALUES_WITH_CUSTOM,
@@ -250,7 +251,8 @@ export const ServerSettings = () => {
     const serverSettings = serverSettingsRequest.data!.settings;
     const { userSettings } = userSettingsRequest.data!;
     const koreaderSyncStatus = koSyncStatus.data!.koSyncStatus;
-    const authModeDisabled = !serverSettings.authUsername?.trim() || !serverSettings.authPassword?.trim();
+    const isOidcOnly = serverSettings.authMode === AuthMode.OidcOnly;
+    const authModeDisabled = isOidcOnly || !serverSettings.authUsername?.trim() || !serverSettings.authPassword?.trim();
     const isH2Database = serverSettings.databaseType === DatabaseType.H2;
 
     const isCustomSyncInterval = !SYNC_INTERVAL_VALUES.includes(
@@ -348,9 +350,10 @@ export const ServerSettings = () => {
                 }
             >
                 <SelectSetting<AuthMode>
+                    key={isOidcOnly ? AuthMode.OidcOnly : 'password'}
                     settingName={t`Authentication Mode`}
                     value={serverSettings.authMode}
-                    values={AUTH_MODES_SELECT_VALUES}
+                    values={isOidcOnly ? OIDC_ONLY_SELECT_VALUES : AUTH_MODES_SELECT_VALUES}
                     handleChange={(mode) => {
                         updateServerSetting('authMode', mode, (success) => {
                             if (!success) {

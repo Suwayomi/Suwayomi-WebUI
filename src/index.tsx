@@ -17,14 +17,27 @@ import '@/lib/dayjs/Setup.ts';
 import '@/lib/koration/Setup.ts';
 import '@/lib/PointerDeviceUtil.ts';
 import { App } from '@/App';
+import { finishOidcLogin } from '@/features/authentication/OidcLogin.ts';
 import { defaultPromiseErrorHandler } from '@/lib/DefaultPromiseErrorHandler.ts';
 
 initializeLocalization().catch(defaultPromiseErrorHandler('i18n', true));
 
 const container = document.getElementById('root');
 const root = createRoot(container!);
-root.render(
-    <StrictMode>
-        <App />
-    </StrictMode>,
-);
+// A restored document can retain an access token from before a later OIDC login.
+window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+        window.location.reload();
+    }
+});
+
+void finishOidcLogin().then((ready) => {
+    if (ready === false) {
+        return;
+    }
+    root.render(
+        <StrictMode>
+            <App />
+        </StrictMode>,
+    );
+});
