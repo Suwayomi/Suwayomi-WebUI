@@ -29,6 +29,10 @@ export class AuthManager {
 
     private static refreshingToken: boolean = false;
 
+    private static oidcLoginPending = false;
+
+    private static oidcSession = false;
+
     private static subscribe(callback: () => void): () => void {
         const key = getUniqueId();
         this.subscribers.set(key, callback);
@@ -110,7 +114,29 @@ export class AuthManager {
     }
 
     static getRefreshToken(): string | null {
+        if (AuthManager.oidcLoginPending) {
+            return null;
+        }
+        // An OIDC tab must never refresh with another tab's account, even after logout.
+        if (AuthManager.oidcSession || AppStorage.session.getItem(AuthManager.REFRESH_TOKEN_KEY) !== null) {
+            return (
+                AppStorage.session.getItemParsed<{ token: string } | null>(AuthManager.REFRESH_TOKEN_KEY, null)
+                    ?.token ?? null
+            );
+        }
         return AppStorage.local.getItemParsed(AuthManager.REFRESH_TOKEN_KEY, null);
+    }
+
+    static startOidcLogin(): void {
+        AuthManager.oidcLoginPending = true;
+        AppStorage.session.setItem(AuthManager.REFRESH_TOKEN_KEY, null);
+    }
+
+    static hasOidcSession(): boolean {
+        return (
+            AuthManager.oidcSession ||
+            (AppStorage.session.getItem(AuthManager.REFRESH_TOKEN_KEY) !== null && !!AuthManager.getRefreshToken())
+        );
     }
 
     static getTokens(): { accessToken: string | null; refreshToken: string | null } {
@@ -162,37 +188,60 @@ export class AuthManager {
         };
     }
 
-    static setAccessToken(token: string): void {
+    private static parseAccessToken(token: string): TokenPayload {
         const {
             payload: { exp },
         } = AuthManager.decodeToken(token);
 
         assertIsDefined(exp);
 
-        AuthManager.accessToken = {
+        return {
             token,
             expireTimestamp: epochToDate(exp).valueOf(),
         };
+    }
+
+    static setAccessToken(token: string): void {
+        AuthManager.accessToken = AuthManager.parseAccessToken(token);
+        AuthManager.oidcSession = AppStorage.session.getItem(AuthManager.REFRESH_TOKEN_KEY) !== null;
         AuthManager.notify();
+    }
+
+    private static storeRefreshToken(token: string, storage = AppStorage.local): void {
+        if (storage === AppStorage.local) {
+            storage.setItem(AuthManager.REFRESH_TOKEN_KEY, token);
+            AppStorage.session.setItem(AuthManager.REFRESH_TOKEN_KEY, undefined);
+        } else {
+            storage.setItem(AuthManager.REFRESH_TOKEN_KEY, { token });
+        }
+        AuthManager.oidcLoginPending = false;
     }
 
     static setRefreshToken(token: string): void {
-        AppStorage.local.setItem(AuthManager.REFRESH_TOKEN_KEY, token);
+        AuthManager.storeRefreshToken(token);
         AuthManager.notify();
     }
 
-    static setTokens(accessToken: string, refreshToken: string): void {
-        AuthManager.setAccessToken(accessToken);
-        AuthManager.setRefreshToken(refreshToken);
+    static setTokens(accessToken: string, refreshToken: string, storage = AppStorage.local): void {
+        const access = AuthManager.parseAccessToken(accessToken);
+        AuthManager.storeRefreshToken(refreshToken, storage);
+        AuthManager.oidcSession = storage === AppStorage.session;
+        AuthManager.accessToken = access;
+        AuthManager.notify();
     }
 
     static removeAccessToken(): void {
         AuthManager.accessToken = null;
+        AuthManager.oidcSession = false;
         AuthManager.notify();
     }
 
     static removeRefreshToken(): void {
-        AppStorage.local.setItem(AuthManager.REFRESH_TOKEN_KEY, undefined);
+        if (AppStorage.session.getItem(AuthManager.REFRESH_TOKEN_KEY) !== null) {
+            AppStorage.session.setItem(AuthManager.REFRESH_TOKEN_KEY, null);
+        } else {
+            AppStorage.local.setItem(AuthManager.REFRESH_TOKEN_KEY, undefined);
+        }
         AuthManager.notify();
     }
 

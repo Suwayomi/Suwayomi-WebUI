@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import TextField from '@mui/material/TextField';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
+import Alert from '@mui/material/Alert';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useTheme } from '@mui/material/styles';
 import { StringParam, useQueryParam } from 'use-query-params';
@@ -18,6 +19,7 @@ import { PasswordTextField } from '@/base/components/inputs/PasswordTextField.ts
 import { requestManager } from '@/lib/requests/RequestManager.ts';
 import { getErrorMessage } from '@/lib/HelperFunctions.ts';
 import { AuthManager } from '@/features/authentication/AuthManager.ts';
+import { clearOidcError, getOidcEndpoint, hasOidcError } from '@/features/authentication/OidcLogin.ts';
 import { AppRoutes } from '@/base/AppRoute.constants.ts';
 import { useNavBarContext } from '@/features/navigation-bar/NavbarContext.tsx';
 import { SearchParam } from '@/base/Base.types.ts';
@@ -37,6 +39,30 @@ export const LoginPage = ({ redirect = true }: { redirect?: boolean }) => {
 
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
+    const [serverAddress] = requestManager.useBaseUrl();
+    const endpoint = getOidcEndpoint();
+    const [enabledEndpoint, setEnabledEndpoint] = useState<string>();
+
+    useEffect(() => {
+        setEnabledEndpoint(undefined);
+        if (!endpoint) {
+            return;
+        }
+
+        const controller = new AbortController();
+        fetch(endpoint, { signal: controller.signal, redirect: 'error', cache: 'no-store' })
+            .then((response) => (response.ok ? response.json() : null))
+            .then((data) => {
+                if (!controller.signal.aborted && data?.enabled === true) {
+                    setEnabledEndpoint(endpoint);
+                }
+            })
+            .catch(() => {
+                // Older servers may return HTML instead of a capability response.
+            });
+
+        return () => controller.abort();
+    }, [endpoint, serverAddress]);
 
     const doLogin = async () => {
         try {
@@ -44,6 +70,7 @@ export const LoginPage = ({ redirect = true }: { redirect?: boolean }) => {
 
             if (data) {
                 AuthManager.setTokens(data.login.accessToken, data.login.refreshToken);
+                clearOidcError();
                 requestManager.processQueues();
                 if (redirect) {
                     navigate(redirectTarget ?? AppRoutes.root.path);
@@ -131,6 +158,16 @@ export const LoginPage = ({ redirect = true }: { redirect?: boolean }) => {
                     <Button disabled={isLoading || (!username && !password)} variant="contained" onClick={doLogin}>
                         {t`Log in`}
                     </Button>
+                    {hasOidcError() && <Alert severity="error">{t`Could not log in to Suwayomi`}</Alert>}
+                    {endpoint && endpoint === enabledEndpoint && (
+                        <Button
+                            disabled={isLoading}
+                            variant="outlined"
+                            onClick={() => window.location.assign(`${endpoint}/start`)}
+                        >
+                            {t`Log in with OpenID Connect`}
+                        </Button>
+                    )}
                     <Stack sx={{ position: 'absolute', left: 0, bottom: 0 }}>
                         <ServerAddressSetting />
                     </Stack>

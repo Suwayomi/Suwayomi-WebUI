@@ -55,6 +55,7 @@ export abstract class BaseClient<Client, ClientConfig, Fetcher> {
 
     public reset(): void {
         BaseClient.activeTokenRefreshPromise = null;
+        AuthManager.setIsRefreshingToken(false);
         this.clearQueue(new Error('Client reset'));
     }
 
@@ -83,12 +84,19 @@ export abstract class BaseClient<Client, ClientConfig, Fetcher> {
         AuthManager.setIsRefreshingToken(true);
 
         const refreshRequest = refreshFn(refreshToken).response;
-        this.activeTokenRefreshPromise = refreshRequest.then((result) => result.data);
+        const pending = refreshRequest.then((result) => {
+            if (this.activeTokenRefreshPromise !== pending) {
+                throw new Error('Client reset');
+            }
+            return result.data;
+        });
+        this.activeTokenRefreshPromise = pending;
 
         try {
-            const result = await refreshRequest;
-            const { data } = result;
-
+            const data = await pending;
+            if (this.activeTokenRefreshPromise !== pending) {
+                throw new Error('Client reset');
+            }
             if (!data) {
                 throw new Error('No refreshed access token returned');
             }
@@ -99,15 +107,28 @@ export abstract class BaseClient<Client, ClientConfig, Fetcher> {
 
             return data;
         } catch (e) {
-            AuthManager.removeTokens();
+            if (this.activeTokenRefreshPromise === pending) {
+                AuthManager.removeTokens();
+            }
             throw e;
         } finally {
-            this.activeTokenRefreshPromise = null;
-            AuthManager.setIsRefreshingToken(false);
+            if (this.activeTokenRefreshPromise === pending) {
+                this.activeTokenRefreshPromise = null;
+                AuthManager.setIsRefreshingToken(false);
+            }
         }
     }
 
     private static getBaseUrl(): string {
+        // A server address change in another tab must never redirect OIDC credentials.
+        if (AuthManager.hasOidcSession()) {
+            return SubpathUtil.maybeAddAsSuffix(window.location.origin);
+        }
+
+        return BaseClient.getConfiguredBaseUrl();
+    }
+
+    static getConfiguredBaseUrl(): string {
         const { hostname, port, protocol } = window.location;
 
         const defaultUrl = import.meta.env.DEV

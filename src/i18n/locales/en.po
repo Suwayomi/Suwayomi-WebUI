@@ -2497,6 +2497,10 @@ msgstr "Log in"
 msgid "Log in to {0}"
 msgstr "Log in to {0}"
 
+#: src/features/authentication/screens/LoginPage.tsx
+msgid "Log in with OpenID Connect"
+msgstr "Log in with OpenID Connect"
+
 #: src/base/components/modals/LoginDialog.tsx
 msgid "Log out"
 msgstr "Log out"
