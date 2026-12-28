@@ -56,7 +56,17 @@ export class AppInitializer {
             errorMessage: msg`Unable to determine authentication`,
             required: true,
             setup: async () => {
-                const response = await requestManager.getAbout().response;
+                const response = await (async () => {
+                    try {
+                        return await requestManager.getAbout().response;
+                    } catch (e) {
+                        if (AuthManager.isAuthInitialized()) {
+                            return;
+                        }
+
+                        throw e;
+                    }
+                })();
 
                 if (AuthManager.isAuthInitialized()) {
                     return;
