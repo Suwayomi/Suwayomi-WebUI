@@ -5021,6 +5021,7 @@ export type UserSettingsFragment = {
     excludeNotStarted: boolean;
     excludeCompleted: boolean;
     updateMangas: boolean;
+    markDuplicateReadChaptersAsRead: boolean;
     opdsUseBinaryFileSizes: boolean;
     opdsItemsPerPage: number;
     opdsEnablePageReadProgress: boolean;
@@ -5091,6 +5092,7 @@ export type ResetUserSettingsMutation = {
             excludeNotStarted: boolean;
             excludeCompleted: boolean;
             updateMangas: boolean;
+            markDuplicateReadChaptersAsRead: boolean;
             opdsUseBinaryFileSizes: boolean;
             opdsItemsPerPage: number;
             opdsEnablePageReadProgress: boolean;
@@ -5148,6 +5150,7 @@ export type UpdateUserSettingsMutation = {
             excludeNotStarted: boolean;
             excludeCompleted: boolean;
             updateMangas: boolean;
+            markDuplicateReadChaptersAsRead: boolean;
             opdsUseBinaryFileSizes: boolean;
             opdsItemsPerPage: number;
             opdsEnablePageReadProgress: boolean;
@@ -5201,6 +5204,7 @@ export type GetUserSettingsQuery = {
         excludeNotStarted: boolean;
         excludeCompleted: boolean;
         updateMangas: boolean;
+        markDuplicateReadChaptersAsRead: boolean;
         opdsUseBinaryFileSizes: boolean;
         opdsItemsPerPage: number;
         opdsEnablePageReadProgress: boolean;
