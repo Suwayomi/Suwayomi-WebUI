@@ -3,8 +3,8 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-01-12T20:43:50.916Z\n"
-"PO-Revision-Date: 2026-11-04 17:51+0000\n"
-"Last-Translator: Andrei Stepanov <adem@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2027-01-01 23:52+0000\n"
+"Last-Translator: moron1717 <moron1717@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/suwayomi/"
 "suwayomi-webui/ru/>\n"
 "Language: ru\n"
@@ -14,7 +14,7 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "X-Message-Format: ICU\n"
-"X-Generator: Weblate 2026.11.1.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: src/features/navigation-bar/NavigationBar.constants.ts
 msgid "{count} remaining"
@@ -1778,7 +1778,7 @@ msgstr "Мигрировать"
 
 #: src/features/migration/components/MigrationSingleMangaDialog.tsx
 msgid "Migrating manga…"
-msgstr "Миграция манги…"
+msgstr "Перенос манги…"
 
 #: src/features/settings/components/images/Processing.tsx
 msgid "MIME-Type"
@@ -3760,7 +3760,7 @@ msgstr "Мигрировано успешно"
 
 #: src/features/migration/screens/MigrationSearch.tsx
 msgid "Start migration"
-msgstr "Начать миграцию"
+msgstr "Начать перенос"
 
 #: src/features/migration/components/migration-entry/MigrationSourceEntry.tsx
 msgid "Source entry — {sourceTitle}"
@@ -3791,10 +3791,10 @@ msgid "The migration runs on the client on the current device, NOT the server.\n
 "As long as the client is open, the migration will run in the background.\n"
 "The client can be closed. The migration will be resumed once it gets opened again on the same device it got started on."
 msgstr ""
-"Миграция выполняется на клиенте на текущем устройстве, а НЕ на сервере.\n"
-"Пока клиент открыт, миграция будет выполняться в фоновом режиме.\n"
-"Клиент можно закрыть. Миграция возобновится, как только клиент снова "
-"откроется на том же устройстве, на котором она была начата."
+"Перенос выполняется на клиенте на текущем устройстве, а НЕ на сервере.\n"
+"Пока клиент открыт, перенос будет выполняться в фоновом режиме.\n"
+"Клиент можно закрыть. Перенос возобновится, как только клиент снова "
+"откроется на том же устройстве, на котором он был начат."
 
 #: src/features/migration/components/MigrationBulkSearchOptionsDialog.tsx
 msgid "These options are slow and dangerous and may lead to restrictions from sources"
@@ -3979,7 +3979,7 @@ msgstr ""
 
 #: src/features/manga/services/Mangas.ts
 msgid "A migration is already in progress"
-msgstr "Миграция уже выполняется"
+msgstr "Перенос уже выполняется"
 
 #: src/features/migration/components/migration-entry/MigrationEntrySearchExcludeActions.tsx
 #: src/features/migration/screens/MigrationExecute.tsx
@@ -3989,7 +3989,7 @@ msgstr "Прервать"
 
 #: src/features/migration/MigrationManager.ts
 msgid "Abort migration"
-msgstr "Прервать миграцию"
+msgstr "Прервать перенос"
 
 #: src/features/migration/Migration.constants.ts
 #: src/features/migration/screens/MigrationExecute.tsx
@@ -4033,7 +4033,7 @@ msgstr "Применять отступы безопасной области"
 
 #: src/features/migration/MigrationManager.ts
 msgid "Are you sure you want to abort the migration?"
-msgstr "Прервать миграцию?"
+msgstr "Вы уверены, что хотите прервать перенос?"
 
 #: src/features/backup/screens/Backup.tsx
 msgid "Automated backup"
@@ -4063,7 +4063,7 @@ msgstr "Разбивает название на ключевые слова д�
 
 #: src/features/manga/components/cards/MangaCard.tsx
 msgid "Bulk migration manual search"
-msgstr "Ручной поиск при массовой миграции"
+msgstr "Ручной поиск при массовом переносе"
 
 #: src/features/migration/MangaMigration.ts
 msgid "Can't migrate an entry to itself"
@@ -4097,7 +4097,7 @@ msgstr "Cookies и кэш WebView очищены"
 #. js-lingui-explicit-id
 #: src/features/manga/Manga.constants.ts
 msgid "entry-type-detection-comic"
-msgstr "Comic"
+msgstr "Комикс"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "Connection"
@@ -4356,17 +4356,17 @@ msgstr "Manga"
 #. js-lingui-explicit-id
 #: src/features/manga/Manga.constants.ts
 msgid "entry-type-detection-manhua"
-msgstr "Manhua"
+msgstr "Маньхуа"
 
 #. Used to detect the type of an entry by using it to check if the genre/tags of an entry includes this string. This is NOT shown to any user. Do NOT include any unnecessary text or characters, this will break the type detection (e.g. "MangaInMyLanguage (Manga)")
 #. js-lingui-explicit-id
 #: src/features/manga/Manga.constants.ts
 msgid "entry-type-detection-manhwa"
-msgstr "Manhwa"
+msgstr "Манхва"
 
 #: src/features/migration/MigrationManager.ts
 msgid "Manual migration search for \"{title}\""
-msgstr "Ручной поиск при миграции для «{title}»"
+msgstr "Ручной поиск при переносе для «{title}»"
 
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
 #: src/features/migration/components/migration-entry/MigrationEntry.tsx
@@ -4410,24 +4410,24 @@ msgstr "Перенос…"
 
 #: src/features/migration/screens/MigrationExecute.tsx
 msgid "Migration complete"
-msgstr "Миграция завершена"
+msgstr "Перенос завершён"
 
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
 #: src/features/migration/Migration.constants.ts
 msgid "Migration failed"
-msgstr "Миграция не удалась"
+msgstr "Перенос не удался"
 
 #: src/features/migration/components/migration-entry/MigrationDestinationEntry.tsx
 msgid "Migration for \"{title}\" failed with error:"
-msgstr "Миграция «{title}» завершилась ошибкой:"
+msgstr "Перенос «{title}» завершился ошибкой:"
 
 #: src/features/migration/MigrationManager.ts
 msgid "Migration information"
-msgstr "Сведения о миграции"
+msgstr "Сведения о переносе"
 
 #: src/features/migration/components/MigrationOptionsDialog.tsx
 msgid "Migration options"
-msgstr "Параметры миграции"
+msgstr "Параметры переноса"
 
 #. placeholder {0}: entry.missingChapters
 #: src/features/migration/components/migration-entry/MigrationEntryMetadataText.tsx
@@ -4646,7 +4646,7 @@ msgstr "Webtoon"
 
 #: src/features/migration/MigrationManager.ts
 msgid "WebUI must be kept open. Migration can't be resumed"
-msgstr "WebUI должен оставаться открытым. Миграцию нельзя будет возобновить"
+msgstr "WebUI должен оставаться открытым. Перенос нельзя будет возобновить"
 
 #: src/features/settings/screens/ServerSettings.tsx
 msgid "WebView"
@@ -4706,3 +4706,45 @@ msgstr ""
 #: src/features/settings/Settings.constants.ts
 msgid "This mode is deprecated and will be removed in the future"
 msgstr "Этот режим устарел и будет удалён в будущем"
+
+#: src/features/backup/Backup.constants.ts
+msgid "User settings"
+msgstr "Пользовательские настройки"
+
+#: src/base/Base.constants.ts
+msgid "The server is taking too long to respond. Please try again."
+msgstr "Сервер слишком долго отвечает. Пожалуйста, попробуйте ещё раз."
+
+#: src/base/AppInitializer.ts
+msgid "Unable to determine authentication"
+msgstr "Не удалось определить статус аутентификации"
+
+#: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
+#: src/features/downloads/components/DownloadQueueChapterCard.tsx
+msgid "Error: {errorMessage}"
+msgstr "Ошибка: {errorMessage}"
+
+#: src/base/AppInitializer.ts
+msgid "Unable to load user settings"
+msgstr "Невозможно загрузить пользовательские настройки"
+
+#: src/base/AppInitializer.ts
+msgid "Loading user settings…"
+msgstr "Загрузка пользовательских настроек…"
+
+#: src/base/AppInitializer.ts
+msgid "Unable to load server settings"
+msgstr "Невозможно загрузить настройки сервера"
+
+#: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
+#: src/features/downloads/components/DownloadQueueChapterCard.tsx
+msgid "Download failure — {mangaTitle}: {chapterTitle}"
+msgstr "Ошибка загрузки — {mangaTitle}: {chapterTitle}"
+
+#: src/base/AppInitializer.ts
+msgid "Loading server settings…"
+msgstr "Загрузка настроек сервера…"
+
+#: src/base/AppInitializer.ts
+msgid "Checking for authentication…"
+msgstr "Проверка аутентификации…"
