@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-01-12T20:43:50.799Z\n"
-"PO-Revision-Date: 2026-12-15 18:51+0000\n"
+"PO-Revision-Date: 2026-12-28 17:30+0000\n"
 "Last-Translator: Constantin Piber <cp.piber@gmail.com>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/suwayomi/suwayomi-"
 "webui/de/>\n"
@@ -4724,3 +4724,13 @@ msgstr "Konnte Nutzer-Einstellungen nicht laden"
 #: src/features/backup/Backup.constants.ts
 msgid "User settings"
 msgstr "Nutzer-Einstellungen"
+
+#: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
+#: src/features/downloads/components/DownloadQueueChapterCard.tsx
+msgid "Download failure — {mangaTitle}: {chapterTitle}"
+msgstr "Download Fehler — {mangaTitle}: {chapterTitle}"
+
+#: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
+#: src/features/downloads/components/DownloadQueueChapterCard.tsx
+msgid "Error: {errorMessage}"
+msgstr "Fehler: {errorMessage}"

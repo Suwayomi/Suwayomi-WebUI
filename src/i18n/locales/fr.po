@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-01-12T20:43:50.843Z\n"
-"PO-Revision-Date: 2026-12-14 13:42+0000\n"
+"PO-Revision-Date: 2027-01-01 23:52+0000\n"
 "Last-Translator: Damien O'Neil <maxiburning@users.noreply.hosted.weblate.org>"
 "\n"
 "Language-Team: French <https://hosted.weblate.org/projects/suwayomi/suwayomi-"
@@ -4756,3 +4756,17 @@ msgstr "Impossible de charger les paramètres utilisateur"
 #: src/features/backup/Backup.constants.ts
 msgid "User settings"
 msgstr "Paramètres utilisateur"
+
+#: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
+#: src/features/downloads/components/DownloadQueueChapterCard.tsx
+msgid "Download failure — {mangaTitle}: {chapterTitle}"
+msgstr "Échec du téléchargement — {mangaTitle} : {chapterTitle}"
+
+#: src/base/components/downloads/DownloadStateIndicatorCircular.tsx
+#: src/features/downloads/components/DownloadQueueChapterCard.tsx
+msgid "Error: {errorMessage}"
+msgstr "Erreur : {errorMessage}"
+
+#: src/base/Base.constants.ts
+msgid "The server is taking too long to respond. Please try again."
+msgstr "Le serveur met trop de temps à répondre. Veuillez réessayer."
